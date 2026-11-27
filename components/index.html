@@ -25,22 +25,32 @@
   .ico-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:8px;background:var(--indigo2);cursor:pointer}
   .ico-cell span.n{font:400 10px/12px var(--mono);color:#fff;text-align:center;word-break:break-all}
   .tabs-wrap{width:393px;max-width:100%}
+  .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .sh h2{margin:0}
+  .figs{display:flex;gap:8px;flex-wrap:wrap}
+  a.fig{font:400 12px/14px var(--mono);color:var(--indigo);text-decoration:none;border:1px solid var(--indigo5);border-radius:6px;padding:5px 8px;background:#F7F7FB}
+  a.fig:hover{background:var(--indigo5)}
+  .ico-cell{position:relative}
+  .ico-cell a.ig{position:absolute;top:3px;right:5px;color:#fff;font-size:12px;text-decoration:none;opacity:.8}
+  [data-figma]:hover{outline:1px dashed rgba(80,80,119,.35);outline-offset:3px}
   code{font:400 12px var(--mono);background:#F0F0F0;padding:1px 5px;border-radius:4px}
 </style>
 </head>
 <body>
 <header>
   <h1>Components</h1>
-  <p>Built from the Figma “🧩 Components” page. Tap tiles, pills, cards, tabs and icons to toggle states. Helpers live in <code>components.js</code> as <code>WD.*</code>.</p>
+  <p>Built from the Figma “🧩 Components” page. Tap tiles, pills, cards, tabs and icons to toggle states. Every section links to its Figma source, and each rendered element carries a <code>data-figma</code> link. Helpers live in <code>components.js</code> as <code>WD.*</code>; links in <code>figma.js</code>.</p>
 </header>
 <main id="g"></main>
 
+<script src="figma.js"></script>
 <script src="icons.js"></script>
 <script src="assets.js"></script>
 <script src="components.js"></script>
 <script>
 const g = document.getElementById('g');
-const sec = (title, html) => g.insertAdjacentHTML('beforeend', `<section><h2>${title}</h2>${html}</section>`);
+const FL = (k) => { const c = WD_FIGMA.components[k]; return `<a class="fig" href="${c.url}" target="_blank" rel="noopener">${c.name} in Figma ↗</a>`; };
+const sec = (title, html, keys=[]) => g.insertAdjacentHTML('beforeend', `<section><div class="sh"><h2>${title}</h2><div class="figs">${keys.map(FL).join('')}</div></div>${html}</section>`);
 const row = (cap, items) => `<div class="row">${cap?`<span class="cap">${cap}</span>`:''}${items.join('')}</div>`;
 
 /* Buttons */
@@ -56,45 +66,45 @@ sec('Button', [
   row('arrow', [WD.button({label:'Next Button', variant:'primary', selected:true, arrow:true}), WD.button({label:'Find shelters near me', variant:'dark', arrow:true})]),
   row('dark', [WD.button({label:'Button', variant:'dark'}), WD.button({label:'Button', variant:'dark', icon:'Home_NC'})]),
   row('pill', [WD.button({label:'Pill', variant:'pill'}), WD.button({label:'Pill', variant:'pill', selected:true}), WD.button({label:'Pill', variant:'pill', attrs:'data-toggle'}), WD.button({label:'Pill', variant:'pill', attrs:'data-toggle'})]),
-].join(''));
+].join(''), ['button','arrowIcon']);
 
 /* Chips & tiles */
-sec('Chip', row('', [WD.chip('Pet friendly'), WD.chip('Wifi'), WD.chip('Wheelchair access'), WD.chip('Pet friendly', true)]));
+sec('Chip', row('', [WD.chip('Pet friendly'), WD.chip('Wifi'), WD.chip('Wheelchair access'), WD.chip('Pet friendly', true)]), ['chip']);
 const T = [['Fire','Fire_NC'],['Flooding','Flooding_NC'],['Tornado','Tornado_NC'],['Hurricane','Hurricane_NC'],['Winter storm','Blizzard_NC'],['Tsunami','Tsunami_NC'],['Volcano','Volcano_NC']];
-sec('Tile', row('', T.map(([l,i],k) => WD.tile({label:l, icon:i, active:k===4}))));
+sec('Tile', row('', T.map(([l,i],k) => WD.tile({label:l, icon:i, active:k===4}))), ['tile']);
 
 /* Inputs */
-sec('Search bar · Text fields', `<div class="row">${WD.searchBar()}</div><div class="row grey">${WD.groupedTable(['First name','Last name','Address'])}</div>`);
+sec('Search bar · Text fields', `<div class="row">${WD.searchBar()}</div><div class="row grey">${WD.groupedTable(['First name','Last name','Address'])}</div>`, ['searchBar','groupedTable']);
 
 /* Content containers */
 sec('Content', [
   row('', [WD.largeTitle('85°F'), WD.centeredBody('98% humidity'), WD.title1('Watchman Responsibilities')]),
   row('', [WD.forecast([{date:'11/28',icon:'Weather',temp:'72°'},{date:'11/29',icon:'Weather',temp:'68°'},{date:'11/30',icon:'Weather',temp:'75°'},{date:'12/01',icon:'Weather',temp:'70°'}])]),
   row('', [WD.labelContent('Evacuation zone', 'Zone 4B. Leave by 6:00 PM and head north on Lakewood Dr toward the high school shelter.')]),
-].join(''));
+].join(''), ['largeTitle','centeredBody','title1','forecast','labelContent']);
 
 /* Cards */
 sec('Shelter card', row('', [
   WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi']}),
   WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi'], active:true}),
-]));
-sec('Warning popup', row('', [WD.warningPopup({message:'Flash flood warning in your area. Move to higher ground now.'})]));
+]), ['shelterCard']);
+sec('Warning popup', row('', [WD.warningPopup({message:'Flash flood warning in your area. Move to higher ground now.'})]), ['warningPopup']);
 sec('Comment box · Reactions', [
   row('', [WD.commentBox({text:'Water is already over the curb on 5th street. Avoid driving through it if you can.'})]),
   row('', [WD.reactions({numbers:false}), WD.reactions()]),
-].join(''));
-sec('Profile image', row('', [WD.profileImage()]));
+].join(''), ['commentBox','reactions']);
+sec('Profile image', row('', [WD.profileImage()]), ['profileImage']);
 
 /* Tab bars */
 const tabs = type => `<div class="stack"><span class="cap">${type}</span><div class="tabs-wrap" data-tabs="${type}">${WD.tabBar({type, active: type==='watchman'?'announcements':'map'})}</div></div>`;
-sec('Tab bar V3', `<div class="row" style="align-items:flex-start">${tabs('community')}${tabs('watchman')}</div>`);
+sec('Tab bar V3', `<div class="row" style="align-items:flex-start">${tabs('community')}${tabs('watchman')}</div>`, ['tabBar','tabBarWatchman']);
 
 /* Icons */
 const names = Object.keys(WD_ICONS);
-sec('Icons <span style="text-transform:none">(tap to see Active)</span>', `<div class="ico-grid">${names.map(n => `<div class="ico-cell" data-ico="${n}">${WD.icon(n,{size:36})}<span class="n">${n}</span></div>`).join('')}</div>`);
+sec('Icons <span style="text-transform:none">(tap to see Active)</span>', `<div class="ico-grid">${names.map(n => `<div class="ico-cell" data-ico="${n}">${WD.icon(n,{size:36})}<span class="n">${n}</span><a class="ig" href="${WD_FIGMA.icons[n].url}" target="_blank" rel="noopener" title="Open ${n} in Figma">↗</a></div>`).join('')}</div>`, ['icons']);
 
 /* Logos */
-sec('Logos', row('', [WD.logo('primary', 220), `<span class="grey">${WD.logo('secondary', 260)}</span>`, `<span class="grey">${WD.logo('tertiary', 200)}</span>`]));
+sec('Logos', row('', [WD.logo('primary', 220), `<span class="grey">${WD.logo('secondary', 260)}</span>`, `<span class="grey">${WD.logo('tertiary', 200)}</span>`]), ['logos']);
 
 /* Interactions */
 g.addEventListener('click', e => {
@@ -102,6 +112,7 @@ g.addEventListener('click', e => {
   if(t){ const on = !t.classList.contains('is-active'); t.outerHTML = WD.tile({label:t.querySelector('.t').textContent, icon:T.find(x=>x[0]===t.querySelector('.t').textContent)[1], active:on}); return; }
   const p = e.target.closest('.wd-btn.pill'); if(p){ p.classList.toggle('is-selected'); return; }
   const s = e.target.closest('.wd-shelter'); if(s){ s.classList.toggle('is-active'); return; }
+  if(e.target.closest('a')) return;
   const c = e.target.closest('.ico-cell'); if(c){ c.querySelector('.wd-ico').classList.toggle('is-active'); return; }
   const r = e.target.closest('.wd-react'); if(r){ r.classList.toggle('is-on'); const n=r.querySelector('span'); if(n) n.textContent = +n.textContent + (r.classList.contains('is-on')?1:-1); return; }
   const tb = e.target.closest('.wd-tabbar button');
