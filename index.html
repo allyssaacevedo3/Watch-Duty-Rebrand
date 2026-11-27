@@ -201,6 +201,7 @@ html.app .stage{display:block}html.app .panel{display:none}
 html.app .holder{position:fixed;left:0;top:0;width:100%!important;height:100%!important;overflow:hidden}
 html.app .device{border-radius:0;padding:0;box-shadow:none;background:#fff;width:393px;height:auto}
 html.app .screen{border-radius:0}
+html.app #tabbar{height:118px}html.app .scroll{bottom:118px}html.app .scroll.full{bottom:0}
 html.app .island,html.app .status,html.app .homebar{display:none}
 #sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
@@ -603,6 +604,7 @@ function render(name){
   if(name === 'list') carInit();
   document.getElementById('status').classList.toggle('light', name==='o1');
   document.getElementById('homebar').classList.toggle('light', name==='o1');
+  tintChrome(name==='o1' ? '#AE0100' : '#ffffff');
   document.getElementById('mode').innerHTML = 'Mode: <b>' + (S.watchman ? 'Watchman' : S.pending ? 'Application under review' : 'Community member') + '</b>';
 }
 const TOP = ['home','alerts','profile','wmap','wfeed','wprofile'];
@@ -674,6 +676,10 @@ document.querySelector('.jump').addEventListener('click', e => {
 let o1T; function start(){ stack = []; render('o1'); clearTimeout(o1T); o1T = setTimeout(()=>{ if(current==='o1') go('o2'); }, 3200); }
 
 /* ---------- fit the phone to the window ---------- */
+function tintChrome(c){
+  document.querySelector('meta[name=theme-color]').setAttribute('content', c);
+  if(document.documentElement.classList.contains('app')){ document.documentElement.style.background = c; document.body.style.background = c; }
+}
 function isApp(){
   const q = new URLSearchParams(location.search);
   if(q.has('frame')) return false; if(q.has('app')) return true;
@@ -689,7 +695,7 @@ function fit(){
     if(!pr){ pr = document.createElement('div'); pr.id = 'sa-probe'; document.body.appendChild(pr); }
     const W = window.innerWidth, H = window.innerHeight, inset = pr.offsetHeight;
     /* fill the phone's width; if the screen is short (Safari bars showing), shrink just enough to keep the whole layout */
-    const s = Math.min(W / 393, (H - inset) / 798);
+    const s = Math.min(W / 393, (H - inset) / 824);   /* 852 design + 26 extra tab bar - 54 status */
     const top = inset - 54*s;       /* line the design's status-bar area up with the real one */
     const left = (W - 393*s) / 2;
     dev.style.transform = `translate(${left}px,${top}px) scale(${s})`;
