@@ -1,0 +1,145 @@
+/* Watch Duty component library, built from the Figma "🧩 Components" page.
+   Fonts: Figma uses GT Planar + FKT Sinvoll Sans Mono; code substitutes
+   Instrument Sans and DM Mono (same as the app prototype). */
+:root{
+  --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --yellow:#FFB30F; --yellow3:#FFD988; --yellow4:#FFE6B1; --yellow5:#FFF4DB; --yellow-dark:#E79F00;
+  --red:#E82625; --red-deep:#AE0100; --red3:#FF6865;
+  --indigo:#505077; --indigo2:#7474A3; --indigo3:#9797BA; --indigo5:#DCDCE8;
+  --ink:#2D2D2D; --ink2:#424242; --ink3:#767676; --ink4:#ABABAB; --line:#E0E0E0;
+  --blue:#66A5BE; --white:#fff;
+}
+
+/* ---------- Icons ---------- */
+.wd-ico{--a:var(--ink);--b:#fff;display:inline-block;flex:none;vertical-align:middle}
+.wd-ico.is-active{--a:#fff;--b:var(--ink)}
+.wd-ico.tone-dark{--b:var(--ink)}           /* NC glyph drawn dark (tiles, light surfaces) */
+.wd-ico.tone-dark.is-active{--b:#fff}
+.wd-ico .fk{fill:var(--a)} .wd-ico .fw{fill:var(--b)}
+.wd-ico .sk{stroke:var(--a)} .wd-ico .sw{stroke:var(--b)}
+.wd-ico .sK{stroke:var(--ink)}
+.wd-ico svg{display:block;width:100%;height:100%}
+
+/* ---------- Button ---------- */
+.wd-btn{font:500 16px/18px var(--sans);color:var(--ink);height:36px;box-sizing:border-box;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px;border:1px solid var(--ink);
+  background:var(--yellow3);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  transition:background .12s,border-color .12s,color .12s}
+.wd-btn .lbl{padding:0 8px;display:inline-flex;align-items:center;gap:6px}
+.wd-btn .lbl .wd-ico{width:20px;height:20px}
+.wd-btn.icon-only .lbl{padding:0}
+.wd-btn:disabled,.wd-btn.is-disabled{cursor:default}
+/* primary */
+.wd-btn.primary.is-selected,.wd-btn.primary:not(:disabled):active{background:var(--yellow);padding:8px 16px}
+.wd-btn.primary:disabled{background:var(--line);border-color:var(--ink4);color:var(--ink4)}
+/* secondary */
+.wd-btn.secondary{background:#fff}
+.wd-btn.secondary.is-selected,.wd-btn.secondary:not(:disabled):active{background:var(--yellow5);border-color:var(--yellow-dark)}
+.wd-btn.secondary:disabled{border-color:var(--line);color:var(--ink4)}
+/* tertiary */
+.wd-btn.tertiary{background:transparent;border-color:transparent;border-radius:0}
+.wd-btn.tertiary.is-selected,.wd-btn.tertiary:not(:disabled):active{border-bottom:2px solid var(--yellow-dark)}
+.wd-btn.tertiary:disabled{color:var(--ink4)}
+/* ghost */
+.wd-btn.ghost{background:transparent;border-color:transparent;padding:10px;color:var(--ink3)}
+.wd-btn.ghost:disabled{color:var(--ink4)}
+/* dark */
+.wd-btn.dark{background:var(--ink);border-color:var(--ink);color:#fff;padding:9px 16px}
+.wd-btn.dark .wd-ico{--b:#fff}
+/* pill */
+.wd-btn.pill{width:98px;border-radius:15px;background:var(--indigo3);padding:8px}
+.wd-btn.pill.is-selected{background:var(--indigo);color:#fff}
+.wd-btn.pill.is-selected .wd-ico.tone-dark{--b:#fff}
+
+/* ---------- Chip ---------- */
+.wd-chip{font:400 16px/18px var(--sans);color:var(--ink);display:inline-flex;align-items:center;padding:8px 16px;
+  border-radius:15px;border:1px solid #000;background:var(--indigo3);white-space:nowrap}
+.wd-chip.is-active{background:var(--indigo2)}
+
+/* ---------- Tile ---------- */
+.wd-tile{position:relative;width:103px;height:96px;box-sizing:border-box;padding:12px 8px;border:1px solid var(--ink);
+  background:var(--yellow3);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;
+  font:500 16px/18px var(--sans);color:var(--ink);text-align:center;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.wd-tile.is-active{background:var(--yellow)}
+.wd-tile>.wd-ico{width:32px;height:32px}
+.wd-tile .t{width:87px}
+.wd-tile .chk{position:absolute;left:76px;top:5px;width:20px;height:20px}
+.wd-tile .chk svg{display:block;width:20px;height:20px}
+
+/* ---------- Text field / Search bar ---------- */
+.wd-search{width:328px;height:36px;box-sizing:border-box;background:#fff;border:1px solid var(--ink);display:flex;align-items:center}
+.wd-search .g{width:36px;height:34px;padding-left:4px;flex:none;display:flex;align-items:center;justify-content:center}
+.wd-search .g svg{width:20px;height:20px}
+.wd-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 16px/18px var(--sans);color:var(--ink);padding:0 8px 0 4px}
+.wd-search input::placeholder{color:var(--ink4)}
+
+/* ---------- Grouped table view (iOS style form) ---------- */
+.wd-table{width:362px;border-radius:26px;background:#fff;overflow:hidden}
+.wd-table label{display:flex;align-items:center;height:52px;padding:0 20px;position:relative}
+.wd-table label+label::before{content:"";position:absolute;left:20px;right:0;top:0;height:1px;background:#E6E6E6}
+.wd-table input{flex:1;border:0;outline:0;background:transparent;font:400 17px/22px -apple-system,var(--sans);color:#000;caret-color:#08f}
+.wd-table input::placeholder{color:rgba(60,60,67,.3)}
+
+/* ---------- Containers ---------- */
+.wd-box{box-sizing:border-box;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+.wd-large{padding:32px 16px;font:700 50px/60px var(--sans);text-align:center}
+.wd-centered{width:157px;padding:8px 32px;font:400 16px/20px var(--sans);text-align:center;border:0;background:transparent}
+.wd-title1{width:fit-content;min-width:274px;max-width:100%;padding:10px;background:var(--yellow);font:500 36px/34px var(--sans)}
+
+.wd-lc{width:328px;display:flex;flex-direction:column;align-items:flex-start}
+.wd-lc .lab{background:var(--yellow);border:1px solid var(--ink);padding:8px;font:400 15px/18px var(--mono);color:var(--ink2);margin-bottom:-1px;position:relative}
+.wd-lc .con{align-self:stretch;border:1px solid var(--ink);background:#fff;padding:8px;font:400 16px/20px var(--sans);color:var(--ink)}
+
+.wd-forecast{display:flex;gap:8px}
+.wd-forecast .d{width:78px;box-sizing:border-box;border:1px solid #000;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.wd-forecast .dt{font:400 15px/18px var(--mono);color:var(--ink2)}
+.wd-forecast .tp{font:400 20px/22px var(--mono);color:var(--ink)}
+.wd-forecast .wd-ico{width:28px;height:28px}
+
+/* ---------- Shelter card ---------- */
+.wd-shelter{width:329px;box-sizing:border-box;padding:12px;border:1px solid var(--ink);background:var(--yellow);
+  display:flex;flex-direction:column;gap:6px;color:var(--ink);cursor:pointer;transition:background .12s;-webkit-tap-highlight-color:transparent}
+.wd-shelter.is-active{background:var(--yellow-dark)}
+.wd-shelter .ttl{font:700 20px/22px var(--sans)}
+.wd-shelter .dist{font:400 15px/18px var(--mono)}
+.wd-shelter .addr{font:400 15px/19px var(--sans)}
+.wd-shelter .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.wd-shelter.is-active .wd-chip{background:var(--indigo2)}
+
+/* ---------- Warning popup ---------- */
+.wd-warn{width:326px;box-sizing:border-box;padding:16px;background:var(--red3);border:1px solid var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.wd-warn .msg{font:700 28px/28px var(--sans);letter-spacing:-.26px;color:#fff}
+
+/* ---------- Comment box ---------- */
+.wd-comment{width:292px;box-sizing:border-box;background:#fff;border:1px solid #000;padding:16px;display:flex;flex-direction:column;gap:8px}
+.wd-comment .ago{font:400 15px/18px var(--mono);color:var(--ink3)}
+.wd-comment .who{display:flex;align-items:center;gap:7px;font:700 16px/20px var(--sans);color:var(--ink)}
+.wd-comment .who img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.wd-comment .body{width:259px;font:400 16px/21px var(--sans);color:var(--ink)}
+
+/* ---------- Reactions ---------- */
+.wd-reacts{display:inline-flex;gap:8px}
+.wd-react{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;cursor:pointer;font:400 15px/18px var(--mono);color:var(--ink)}
+.wd-react.num{background:#fff;border-radius:4px;padding:8px}
+.wd-react svg{width:24px;height:24px;display:block}
+.wd-react.is-on{color:var(--indigo)}
+.wd-react.is-on svg path{fill:var(--indigo3)}
+
+/* ---------- Profile image ---------- */
+.wd-avatar{width:102px;height:102px;border-radius:50%;border:1px solid var(--ink);object-fit:cover;box-sizing:border-box;display:block}
+
+/* ---------- Tab bars (V3) ---------- */
+.wd-tabbar{background:var(--indigo2);border-top:1px solid #000;box-sizing:border-box;display:flex;justify-content:center;align-items:center}
+.wd-tabbar button{background:none;border:0;padding:0;cursor:pointer;display:flex;-webkit-tap-highlight-color:transparent}
+.wd-tabbar.community{padding:16px 40px 46px;gap:40px}
+.wd-tabbar.community .wd-ico{width:42px;height:42px}
+.wd-tabbar.community .tab-profile .wd-ico{width:39px;height:39px}
+.wd-tabbar.watchman{padding:16px 36px 24px;gap:40px}
+.wd-tabbar.watchman .wd-ico{width:32px;height:32px}
+.wd-tabbar.watchman .tab-announcements .wd-ico{width:56px;height:56px}
+
+/* ---------- Logos ---------- */
+.wd-logo{display:block;height:auto}
+.wd-logo svg{display:block;width:100%;height:auto}
+.wd-shelter .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Watch Duty · Components</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="components.css">
+<style>
+  body{margin:0;background:#F5F5F7;font-family:var(--sans);color:var(--ink)}
+  header{padding:32px 24px 8px;max-width:1100px;margin:0 auto}
+  header h1{font:700 32px/36px var(--sans);margin:0 0 6px}
+  header p{margin:0;color:var(--ink3);font-size:15px}
+  main{max-width:1100px;margin:0 auto;padding:8px 24px 64px;display:grid;gap:20px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+  section h2{font:400 13px/16px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:0 0 14px}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .row+.row{margin-top:14px}
+  .cap{font:400 12px/14px var(--mono);color:var(--ink3);width:84px}
+  .stack{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .stack .cap{width:auto}
+  .grey{background:#EFEFF4;padding:16px;border-radius:10px}
+  .ico-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .ico-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:8px;background:var(--indigo2);cursor:pointer}
+  .ico-cell span.n{font:400 10px/12px var(--mono);color:#fff;text-align:center;word-break:break-all}
+  .tabs-wrap{width:393px;max-width:100%}
+  code{font:400 12px var(--mono);background:#F0F0F0;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Components</h1>
+  <p>Built from the Figma “🧩 Components” page. Tap tiles, pills, cards, tabs and icons to toggle states. Helpers live in <code>components.js</code> as <code>WD.*</code>.</p>
+</header>
+<main id="g"></main>
+
+<script src="icons.js"></script>
+<script src="assets.js"></script>
+<script src="components.js"></script>
+<script>
+const g = document.getElementById('g');
+const sec = (title, html) => g.insertAdjacentHTML('beforeend', `<section><h2>${title}</h2>${html}</section>`);
+const row = (cap, items) => `<div class="row">${cap?`<span class="cap">${cap}</span>`:''}${items.join('')}</div>`;
+
+/* Buttons */
+const V = ['primary','secondary','tertiary','ghost'];
+sec('Button', [
+  ...V.map(v => row(v, [
+    WD.button({label:'Button', variant:v}),
+    WD.button({label:'Button', variant:v, selected:true}),
+    WD.button({label:'Button', variant:v, disabled:true}),
+    WD.button({label:'Button', variant:v, icon:'Home_NC'}),
+    WD.button({label:'Button', variant:v, icon:'Home_NC', show:'icon'}),
+  ])),
+  row('arrow', [WD.button({label:'Next Button', variant:'primary', selected:true, arrow:true}), WD.button({label:'Find shelters near me', variant:'dark', arrow:true})]),
+  row('dark', [WD.button({label:'Button', variant:'dark'}), WD.button({label:'Button', variant:'dark', icon:'Home_NC'})]),
+  row('pill', [WD.button({label:'Pill', variant:'pill'}), WD.button({label:'Pill', variant:'pill', selected:true}), WD.button({label:'Pill', variant:'pill', attrs:'data-toggle'}), WD.button({label:'Pill', variant:'pill', attrs:'data-toggle'})]),
+].join(''));
+
+/* Chips & tiles */
+sec('Chip', row('', [WD.chip('Pet friendly'), WD.chip('Wifi'), WD.chip('Wheelchair access'), WD.chip('Pet friendly', true)]));
+const T = [['Fire','Fire_NC'],['Flooding','Flooding_NC'],['Tornado','Tornado_NC'],['Hurricane','Hurricane_NC'],['Winter storm','Blizzard_NC'],['Tsunami','Tsunami_NC'],['Volcano','Volcano_NC']];
+sec('Tile', row('', T.map(([l,i],k) => WD.tile({label:l, icon:i, active:k===4}))));
+
+/* Inputs */
+sec('Search bar · Text fields', `<div class="row">${WD.searchBar()}</div><div class="row grey">${WD.groupedTable(['First name','Last name','Address'])}</div>`);
+
+/* Content containers */
+sec('Content', [
+  row('', [WD.largeTitle('85°F'), WD.centeredBody('98% humidity'), WD.title1('Watchman Responsibilities')]),
+  row('', [WD.forecast([{date:'11/28',icon:'Weather',temp:'72°'},{date:'11/29',icon:'Weather',temp:'68°'},{date:'11/30',icon:'Weather',temp:'75°'},{date:'12/01',icon:'Weather',temp:'70°'}])]),
+  row('', [WD.labelContent('Evacuation zone', 'Zone 4B. Leave by 6:00 PM and head north on Lakewood Dr toward the high school shelter.')]),
+].join(''));
+
+/* Cards */
+sec('Shelter card', row('', [
+  WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi']}),
+  WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi'], active:true}),
+]));
+sec('Warning popup', row('', [WD.warningPopup({message:'Flash flood warning in your area. Move to higher ground now.'})]));
+sec('Comment box · Reactions', [
+  row('', [WD.commentBox({text:'Water is already over the curb on 5th street. Avoid driving through it if you can.'})]),
+  row('', [WD.reactions({numbers:false}), WD.reactions()]),
+].join(''));
+sec('Profile image', row('', [WD.profileImage()]));
+
+/* Tab bars */
+const tabs = type => `<div class="stack"><span class="cap">${type}</span><div class="tabs-wrap" data-tabs="${type}">${WD.tabBar({type, active: type==='watchman'?'announcements':'map'})}</div></div>`;
+sec('Tab bar V3', `<div class="row" style="align-items:flex-start">${tabs('community')}${tabs('watchman')}</div>`);
+
+/* Icons */
+const names = Object.keys(WD_ICONS);
+sec('Icons <span style="text-transform:none">(tap to see Active)</span>', `<div class="ico-grid">${names.map(n => `<div class="ico-cell" data-ico="${n}">${WD.icon(n,{size:36})}<span class="n">${n}</span></div>`).join('')}</div>`);
+
+/* Logos */
+sec('Logos', row('', [WD.logo('primary', 220), `<span class="grey">${WD.logo('secondary', 260)}</span>`, `<span class="grey">${WD.logo('tertiary', 200)}</span>`]));
+
+/* Interactions */
+g.addEventListener('click', e => {
+  const t = e.target.closest('.wd-tile');
+  if(t){ const on = !t.classList.contains('is-active'); t.outerHTML = WD.tile({label:t.querySelector('.t').textContent, icon:T.find(x=>x[0]===t.querySelector('.t').textContent)[1], active:on}); return; }
+  const p = e.target.closest('.wd-btn.pill'); if(p){ p.classList.toggle('is-selected'); return; }
+  const s = e.target.closest('.wd-shelter'); if(s){ s.classList.toggle('is-active'); return; }
+  const c = e.target.closest('.ico-cell'); if(c){ c.querySelector('.wd-ico').classList.toggle('is-active'); return; }
+  const r = e.target.closest('.wd-react'); if(r){ r.classList.toggle('is-on'); const n=r.querySelector('span'); if(n) n.textContent = +n.textContent + (r.classList.contains('is-on')?1:-1); return; }
+  const tb = e.target.closest('.wd-tabbar button');
+  if(tb){ const w = tb.closest('[data-tabs]'); w.innerHTML = WD.tabBar({type:w.dataset.tabs, active:tb.dataset.tab}); }
+});
+</script>
+</body>
+</html>
