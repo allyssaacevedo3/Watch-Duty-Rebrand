@@ -699,6 +699,7 @@ function fit(){
       const sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
       const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       W = sw; H = Math.max(H, sh); s = W / 393; top = 0;
+      if(H / s < 830){ s = Math.min(W / 393, H / 798); top = -54*s; }  /* short phones (SE): keep whole layout, as before */
     } else {
       /* Safari tab: the real status bar sits above the page, so the frame's own status-bar strip is tucked away. */
       top = inset > 0 ? 0 : -54*s;
