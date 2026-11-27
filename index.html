@@ -1,5 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Watch Duty">
+<meta name="theme-color" content="#ffffff">
 <title>CD5 Shelter Prototype</title>
 <meta name="description" content="Clickable prototype of a shelter-finding and community alert app.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -189,6 +194,15 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .mode{font:400 12px var(--mono);color:var(--stage-dim)}
 .mode b{color:var(--stage-fg);font-weight:500}
 @media (max-width:760px){.panel{display:none}.stage{gap:0}}
+/* On a real phone: no drawn phone, the app fills the actual screen. */
+html.app,html.app body{background:#fff;overscroll-behavior:none}
+html.app body{padding:0;position:fixed;inset:0}
+html.app .stage{display:block}html.app .panel{display:none}
+html.app .holder{position:fixed;left:0;top:0;width:100%!important;height:100%!important;overflow:hidden}
+html.app .device{border-radius:0;padding:0;box-shadow:none;background:#fff;width:393px;height:auto}
+html.app .screen{border-radius:0}
+html.app .island,html.app .status,html.app .homebar{display:none}
+#sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
 
 <div class="stage">
@@ -660,7 +674,29 @@ document.querySelector('.jump').addEventListener('click', e => {
 let o1T; function start(){ stack = []; render('o1'); clearTimeout(o1T); o1T = setTimeout(()=>{ if(current==='o1') go('o2'); }, 3200); }
 
 /* ---------- fit the phone to the window ---------- */
+function isApp(){
+  const q = new URLSearchParams(location.search);
+  if(q.has('frame')) return false; if(q.has('app')) return true;
+  return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
+    (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600);
+}
 function fit(){
+  const appMode = isApp();
+  document.documentElement.classList.toggle('app', appMode);
+  const dev = document.getElementById('device'), scrn = document.getElementById('screen');
+  if(appMode){
+    let pr = document.getElementById('sa-probe');
+    if(!pr){ pr = document.createElement('div'); pr.id = 'sa-probe'; document.body.appendChild(pr); }
+    const W = window.innerWidth, H = window.innerHeight, inset = pr.offsetHeight;
+    /* fill the phone's width; if the screen is short (Safari bars showing), shrink just enough to keep the whole layout */
+    const s = Math.min(W / 393, (H - inset) / 798);
+    const top = inset - 54*s;       /* line the design's status-bar area up with the real one */
+    const left = (W - 393*s) / 2;
+    dev.style.transform = `translate(${left}px,${top}px) scale(${s})`;
+    scrn.style.height = ((H - top) / s) + 'px';
+    return;
+  }
+  scrn.style.height = '';
   const panel = window.innerWidth > 760 ? 290 : 0;
   const s = Math.min(1, (window.innerHeight - 32) / 880, (window.innerWidth - 32 - panel) / 421);
   document.getElementById('device').style.transform = `scale(${s})`;
