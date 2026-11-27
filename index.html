@@ -133,14 +133,14 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .sbar input{border:0;outline:none;font:400 16px var(--sans);width:100%;background:transparent;color:#000}
 .sbar input::placeholder{color:var(--ink3)}
 .you{width:16px;height:16px;border-radius:50%;background:var(--indigo);border:3px solid var(--yellow);box-shadow:0 0 0 1px #000;display:block}
-.car{position:absolute;left:0;right:0;top:381px;height:321px;display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 43px;scrollbar-width:none;z-index:3;cursor:grab}
+.car{position:absolute;left:0;right:0;top:calc(381px - var(--dy,0px));height:321px;display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 43px;scrollbar-width:none;z-index:3;cursor:grab}
 .car::-webkit-scrollbar{display:none}
 .car.drag{scroll-snap-type:none;cursor:grabbing}
 .ccard{flex:none;width:307px;height:321px;background:#fff;border:1px solid #000;padding:13px 10px 12px 11px;scroll-snap-align:center;display:flex;flex-direction:column;text-align:left}
 .ccard .ph{display:flex;gap:10px;height:100px}
 .ccard .ph img{height:100px;object-fit:cover;display:block;pointer-events:none}
 .ccard .nm{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
-.peek{position:absolute;left:0;right:0;top:719px;height:60px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:4;display:block;text-align:left;padding:0 32px}
+.peek{position:absolute;left:0;right:0;top:calc(719px - var(--dy,0px));height:60px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:4;display:block;text-align:left;padding:0 32px}
 .peek .row{display:flex;gap:8px;align-items:center;margin-top:10px}
 .sheet.up{top:140px;z-index:6;animation:sheetup .25s ease-out}
 @keyframes sheetup{from{transform:translateY(300px)}to{transform:none}}
@@ -353,7 +353,7 @@ o4(){ return {html:`<div class="view"><img src="${A.addrMap}" alt="" style="posi
 
 o5(){ return {html:`<div class="view tap" data-go="home" role="button" tabindex="0" aria-label="Continue to map" style="cursor:pointer;background:#a9dcf2">
   <img src="${A.historyMap}" alt="Map of past fires, hurricanes and tornadoes near you" style="position:absolute;top:0;left:0;width:393px;height:712px">
-  <div style="position:absolute;left:49px;top:722px;width:296px;height:90px;background:var(--yellow);border:1px solid #000;display:grid;place-items:center;text-align:center;font:400 34px/34px var(--sans)">Disaster history in your area</div>
+  <div style="position:absolute;left:49px;top:calc(722px - var(--dy,0px));width:296px;height:90px;background:var(--yellow);border:1px solid #000;display:grid;place-items:center;text-align:center;font:400 34px/34px var(--sans)">Disaster history in your area</div>
   <span style="position:absolute;bottom:20px;left:0;right:0;text-align:center;font:400 12px var(--mono);color:#2d2d2d">tap to continue</span></div>`}; },
 
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
@@ -462,7 +462,7 @@ wprofile(){ return {tab:'me', html:`<div class="view"><div class="scroll pad" st
 wmap(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="wmap"><img class="mimg" src="${A.watchMap}" alt="Map around Dayton, TX" draggable="false">
   <div class="mk tl" data-x="150" data-y="380" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:600 16px var(--sans);white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div></div>
   ${mapbtns()}
-  <button style="position:absolute;left:31px;top:655px;width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
+  <button style="position:absolute;left:31px;top:calc(655px - var(--dy,0px));width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
     <div style="font:400 20px/22px var(--sans)">See an emergency?</div><div class="mono" style="margin-top:6px;color:var(--ink2)">Tap the megaphone to alert our neighbors.</div></button>
   </div>`}; },
 
@@ -699,19 +699,22 @@ function fit(){
       const sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
       const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       W = sw; H = Math.max(H, sh); s = W / 393; top = 0;
-      if(H / s < 830){ s = Math.min(W / 393, H / 798); top = -54*s; }  /* short phones (SE): keep whole layout, as before */
     } else {
       /* Safari tab: the real status bar sits above the page, so the frame's own status-bar strip is tucked away. */
       top = inset > 0 ? 0 : -54*s;
-      if((H - top) / s < 830){ s = Math.min(W / 393, H / 798); top = -54*s; }  /* short Safari window: keep whole layout */
     }
+    /* Always fill the full width (no side margins). On screens shorter than Figma's 852,
+       the tab bar stays pinned to the bottom and the few map overlays placed near the
+       bottom move up by the difference (--dy), so nothing ends up behind the tab bar. */
+    const fullH = (H - top) / s;
+    scrn.style.setProperty('--dy', Math.max(0, 852 - fullH) + 'px');
     hold.style.height = H + 'px';
     const left = (W - 393*s) / 2;
     dev.style.transform = `translate(${left}px,${top}px) scale(${s})`;
     scrn.style.height = ((H - top) / s) + 'px';
     return;
   }
-  scrn.style.height = '';
+  scrn.style.height = ''; scrn.style.removeProperty('--dy');
   const panel = window.innerWidth > 760 ? 290 : 0;
   const s = Math.min(1, (window.innerHeight - 32) / 880, (window.innerWidth - 32 - panel) / 421);
   document.getElementById('device').style.transform = `scale(${s})`;
