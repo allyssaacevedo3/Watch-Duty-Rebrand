@@ -63,9 +63,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.tap:focus-visib
 #tabbar .megab.on .w{display:none}
 
 /* emergency reminder (Figma "Emergency Modal"): peeks above the tab bar, tap or drag up to read */
-#emodal{position:absolute;left:12px;width:368px;height:396px;top:713px;background:var(--red);border:1px solid #000;border-bottom:0;border-radius:12px 12px 0 0;z-index:19;color:#fff;text-align:center;transition:top .3s ease;overflow:hidden}
+#emodal{position:absolute;left:12px;width:368px;height:396px;bottom:-257px;background:var(--red);border:1px solid #000;border-bottom:0;border-radius:12px 12px 0 0;z-index:19;color:#fff;text-align:center;transition:bottom .3s ease;overflow:hidden}
 #emodal[hidden]{display:none}
-#emodal.open{top:364px}
+#emodal.open{bottom:92px}
 #emodal .h{position:absolute;left:0;top:0;width:100%;height:47px;touch-action:none;cursor:grab}
 #emodal .h i{position:absolute;left:163px;top:7px;width:40px;height:4px;border-radius:2px;background:var(--red-deep)}
 #emodal .h span{position:absolute;left:0;right:0;top:14px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
@@ -520,7 +520,7 @@ sent(){ const p = S.posts.find(x=>x.id===S.editing) || S.posts[0]; return {tab:'
 
 /* ---------- emergency reminder ---------- */
 const emodal = document.getElementById('emodal'), emshade = document.getElementById('emshade'), emh = emodal.querySelector('.h');
-function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.toggle('on', open); emh.setAttribute('aria-expanded', open); emodal.style.top = ''; }
+function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.toggle('on', open); emh.setAttribute('aria-expanded', open); emodal.style.bottom = ''; }
 function paintEm(name, tab){
   const show = !S.watchman && !!tab && (name !== 'home' || S.alertMin);
   emodal.hidden = !show; scr.classList.toggle('em', show); setEm(false);
@@ -528,8 +528,8 @@ function paintEm(name, tab){
 (function(){
   let y0 = null, t0 = 0, dy = 0;
   const loc = e => { const r = scr.getBoundingClientRect(); return (e.clientY - r.top) / (r.width / W); };
-  emh.addEventListener('pointerdown', e => { y0 = loc(e); t0 = emodal.offsetTop; dy = 0; emodal.style.transition = 'none'; emh.setPointerCapture(e.pointerId); });
-  emh.addEventListener('pointermove', e => { if(y0 === null) return; dy = loc(e) - y0; emodal.style.top = Math.min(713, Math.max(364, t0 + dy)) + 'px'; });
+  emh.addEventListener('pointerdown', e => { y0 = loc(e); t0 = parseFloat(getComputedStyle(emodal).bottom); dy = 0; emodal.style.transition = 'none'; emh.setPointerCapture(e.pointerId); });
+  emh.addEventListener('pointermove', e => { if(y0 === null) return; dy = loc(e) - y0; emodal.style.bottom = Math.min(92, Math.max(-257, t0 - dy)) + 'px'; });
   const up = () => { if(y0 === null) return; y0 = null; emodal.style.transition = '';
     const open = emodal.classList.contains('open'); setEm(Math.abs(dy) < 6 ? !open : dy < 0); };
   emh.addEventListener('pointerup', up); emh.addEventListener('pointercancel', up);
