@@ -69,14 +69,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.tap:focus-visib
 #emodal .h{position:absolute;left:0;top:0;width:100%;height:47px;touch-action:none;cursor:grab}
 #emodal .h i{position:absolute;left:163px;top:7px;width:40px;height:4px;border-radius:2px;background:var(--red-deep)}
 #emodal .h span{position:absolute;left:0;right:0;top:14px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
-#emodal p{position:absolute;left:37px;top:69px;width:292px;margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
+#emodal .wbody{position:absolute;left:37px;top:69px;width:292px}
+#emodal p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
+.wtime{margin-top:28px;font:400 15px/18px var(--mono);letter-spacing:-.08px}
 #emshade{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:18;opacity:0;pointer-events:none;transition:opacity .3s}
 #emshade.on{opacity:1;pointer-events:auto}
 .screen.em .view .scroll:not(.full){bottom:139px}
-.screen.em .car{top:361px}
-.screen.em .peek{top:668px}
-.screen.em .peek .grab{margin-top:6px!important}
-.screen.em .peek .row{margin-top:6px}
 @media (prefers-reduced-motion:reduce){#emodal,#emshade{transition:none}}
 
 /* type */
@@ -131,7 +129,7 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .pin.sel svg{width:38px;height:38px}
 .mapbtn{position:absolute;width:36px;height:36px;display:block;z-index:3}
 .mapbtn svg{display:block}
-.redcard{background:var(--red);border:1px solid #000;color:#fff;padding:17px}
+.redcard{background:var(--red);border:1px solid var(--ink);color:#fff;padding:17px}
 .redcard p{margin:0;font:700 24px/28px var(--sans);letter-spacing:-.3px}
 .redcard .min{position:absolute;right:10px;top:10px;width:24px;height:24px;display:grid;place-items:center}
 .redcard .min svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}
@@ -150,15 +148,15 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .sbar input{border:0;outline:none;font:400 16px var(--sans);width:100%;background:transparent;color:#000}
 .sbar input::placeholder{color:var(--ink3)}
 .you{width:16px;height:16px;border-radius:50%;background:var(--indigo);border:3px solid var(--yellow);box-shadow:0 0 0 1px #000;display:block}
-.car{position:absolute;left:0;right:0;top:calc(381px - var(--dy,0px));height:321px;display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 43px;scrollbar-width:none;z-index:3;cursor:grab}
+.car{position:absolute;left:0;right:0;top:calc(351px - var(--dy,0px));height:321px;display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 43px;scrollbar-width:none;z-index:3;cursor:grab}
 .car::-webkit-scrollbar{display:none}
 .car.drag{scroll-snap-type:none;cursor:grabbing}
 .ccard{flex:none;width:307px;height:321px;background:#fff;border:1px solid #000;padding:13px 10px 12px 11px;scroll-snap-align:center;display:flex;flex-direction:column;text-align:left}
 .ccard .ph{display:flex;gap:10px;height:100px}
 .ccard .ph img{height:100px;object-fit:cover;display:block;pointer-events:none}
 .ccard .nm{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
-.peek{position:absolute;left:0;right:0;top:calc(719px - var(--dy,0px));height:60px;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:4;display:block;text-align:left;padding:0 32px}
-.peek .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.peek{position:absolute;left:0;right:0;bottom:92px;height:71px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:4;display:block;text-align:left;padding:0 32px}
+.peek .row{display:flex;gap:8px;align-items:center;margin-top:12px}
 .sheet.up{top:140px;z-index:6;animation:sheetup .25s ease-out}
 @keyframes sheetup{from{transform:translateY(300px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sheet.up{animation:none}.map.anim .mimg,.map.anim .mk{transition:none}}
@@ -176,15 +174,23 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .acts{display:flex;gap:8px;margin-top:22px}
 .acts button{height:40px;padding:0 10px;border-radius:4px;background:var(--blue4);display:flex;align-items:center;gap:6px;font:400 15px var(--mono);border:1px solid transparent}
 .acard.gray .acts button{background:var(--line)}
-.acts button.on{border-color:#000}
+.acts button.on{border-color:var(--ink)}
+.acts button.cm.on{background:#86B8CC}
 .acts .btn{font:500 16px var(--sans);height:36px;padding:0 16px;border-radius:8px;border:1px solid #000;background:var(--ink);color:#fff}
 .sbg{position:absolute;top:0;left:0;right:0;height:54px;background:#fff;z-index:15;pointer-events:none}
 .acts svg{width:24px;height:24px;display:block}
-.acts button.on svg path{fill:var(--ink)}
-.cmt{background:#fff;border:1px solid #000;padding:14px 16px;margin-top:8px}
+.acts button.on:not(.cm) svg path{fill:var(--ink)}
+.cmt{background:#fff;border:1px solid var(--ink);padding:16px 16px 17px;margin-top:8px}
 .cmt .mono{color:var(--ink3)}
-.cmt .who{gap:8px;margin:10px 0 8px}
-.cmt .who img{width:36px;height:36px;border-radius:50%;border:1px solid #000}
+.cmt .who{gap:7px;margin:8px 0}
+.cmt .who img,.cmt .who .ga{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);flex:none}
+.cmt .who .ga{background:#767676}
+.cmt .body{color:var(--ink)}
+.cadd{margin-top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.cadd .r{display:flex;gap:7px;align-items:center;width:100%}
+.cadd .k{width:31px;height:31px;border-radius:50%;background:#D9D9D9;border:1px solid var(--ink);display:grid;place-items:center;font:400 16px var(--sans);color:var(--ink2);flex:none}
+.cadd input{flex:1;min-width:0;height:40px;border:1px solid var(--ink);background:#fff;padding:0 11px;font:400 16px var(--sans);color:#000;outline:none;border-radius:0}
+.cadd input::placeholder{color:var(--ink4)}
 .cmt b{font:600 16px var(--sans)}
 
 /* tiles */
@@ -235,7 +241,7 @@ html.app .island,html.app .status,html.app .homebar{display:none}
         <div id="views"></div>
         <div id="emshade"></div>
         <section id="emodal" aria-label="Weather warning" hidden><button class="h" aria-expanded="false" aria-controls="emodal"><i></i><span>Weather Warning</span></button>
-          <p>Severe hurricane warning. Start 10:00 AM, Thursday, October 22 10:45 AM. End 10:00 AM Thursday, October 29 11:00 AM.<br><br>Seek shelter immediately.</p></section>
+          <div class="wbody"><p>Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div></div></section>
         <nav id="tabbar" aria-label="Tabs" hidden></nav>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <div class="homebar" id="homebar"></div>
@@ -287,7 +293,7 @@ const fresh = () => ({
   likes:{bobby:false,dana:false,bob:false,mandy:false}, dislikes:{}, open:{bobby:false},
   form:{dob:'03/16/1980',marital:'Married',kids:'Yes',commit:'Yes',more:'',why:''},
   picks:['tornado','storm'], distance:'9 miles', details:'Funnel cloud touching down near Loop 288', photo:null,
-  posts:[], editing:null
+  posts:[], editing:null, added:{}, draft:{}
 });
 let S = fresh();
 let current = null, stack = [];
@@ -303,7 +309,9 @@ const mapbtns = () => `<button class="mapbtn" style="left:329px;top:105px" data-
 function post(p){
   const avatar = p.img ? `<img class="av" src="${p.img}" alt="">` : `<span class="av txt">${p.initials}</span>`;
   const liked = S.likes[p.id], disl = S.dislikes[p.id], open = S.open[p.id];
-  const comments = open && p.comments ? p.comments.map(c=>`<div class="cmt"><div class="mono">${c.t}</div><div class="who"><img src="${c.img}" alt=""><b>${c.n}</b></div><div class="body">${c.x}</div></div>`).join('') : '';
+  const all = [...(S.added[p.id]||[]), ...(p.comments||[])];
+  const comments = open ? all.map(c=>`<div class="cmt"><div class="mono">${c.t}</div><div class="who">${c.img?`<img src="${c.img}" alt="">`:'<span class="ga"></span>'}<b>${esc(c.n)}</b></div><div class="body">${esc(c.x)}</div></div>`).join('')
+    + `<form class="cadd" data-cform="${p.id}"><div class="r"><span class="k" aria-hidden="true">K</span><input data-cdraft="${p.id}" value="${esc(S.draft[p.id]||'')}" placeholder="Add a comment" aria-label="Add a comment" enterkeyhint="send"></div><button class="btn" type="submit">Comment</button></form>` : '';
   return `<article style="margin-bottom:28px">
     <div class="who">${avatar}<div><b>${p.name}</b><span>${p.role}</span></div></div>
     <div class="acard ${p.cls||''}">
@@ -313,7 +321,7 @@ function post(p){
       ${p.mine ? `<div class="acts"><button class="btn dark" data-act="del" data-id="${p.id}">Delete alert</button></div>` : `<div class="acts">
         <button class="${liked?'on':''}" data-act="like" data-id="${p.id}" aria-pressed="${liked}">${F.up}${fmt(p.up + (liked?1:0))}</button>
         <button class="${disl?'on':''}" data-act="dislike" data-id="${p.id}" aria-pressed="${!!disl}">${F.down}${p.down + (disl?1:0)}</button>
-        <button class="${open?'on':''}" data-act="cmt" data-id="${p.id}" aria-expanded="${!!open}">${F.comment}${p.c}</button></div>`}
+        <button class="cm ${open?'on':''}" data-act="cmt" data-id="${p.id}" aria-expanded="${!!open}">${F.comment}${p.c + (S.added[p.id]||[]).length}</button></div>`}
       ${comments}
     </div></article>`;
 }
@@ -322,7 +330,7 @@ const fmt = n => n >= 1000 ? (n/1000).toFixed(1).replace('.0','')+'k' : n;
 const FEED = [
   {id:'bobby',initials:'BW',name:'Bobby Wright',role:'Watchman · Wilmington Dr',title:'Hurricane warning',meta:'2h ago · Wilmington, NC',text:'Category 3 expected to make landfall in 5 days. Stock water and secure outdoor items.',up:4200,down:1,c:12,
    comments:[{t:'30min ago',n:'Micah Hoang',img:A.micah,x:'Can confirm, this is dangerous. Thank you for posting about this.'},{t:'45min ago',n:'Muji Sawadatikom',img:A.muji,x:'Definitely going to make a quick stop to get some water after seeing this.'}]},
-  {id:'dana',img:A.dana,name:'Dana Roberts',role:'Watchwoman · Morris Rd',title:'Flood watch',meta:'5h ago · Morris Rd, NC',text:'Water is rising over the low crossing on Morris Rd. Use Highway 17 instead.',up:100,down:2,c:5}
+  {id:'dana',img:A.dana,name:'Dana Roberts',role:'Watchwoman · Morris Rd',title:'Flood watch',meta:'5h ago · Morris Rd, NC',text:'Water is rising over the low crossing on Morris Rd. Use Highway 17 instead.',up:160,down:2,c:5}
 ];
 const WFEED = [
   {id:'bob',initials:'BW',name:'Bob Williams',role:'Watchman · Tam Dr',title:'Tornado warning',meta:'3m ago · Fullerton, TX',text:'Category 3 expected to make landfall in 5 days. Stock water and secure outdoor items.',up:4200,down:1,c:12,cls:'gray',
@@ -379,16 +387,16 @@ o5(){ return {html:`<div class="view tap" data-go="home" role="button" tabindex=
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
-  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:217px;width:337px;padding:17px 17px 18px;z-index:3">
+  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:217px;width:326px;padding:25px 17px 17px;z-index:3">
     <button class="min" data-act="alertmin" aria-label="Minimize the warning">${I.collapse}</button>
-    <p style="padding-right:12px">Severe hurricane warning. Start 10:00 AM, Thursday, October 22 10:45 AM. End 10:00 AM Thursday, October 29 11:00 AM.<br><br>Seek shelter immediately.</p>
-    <div style="display:flex;justify-content:space-between;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
+    <p style="font-size:28px;line-height:28px;letter-spacing:-.4px">Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div>
+    <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
   </div>`}</div>`}; },
 
 list(){
   const card = s => `<div class="ccard" data-card="${s.id}"><button class="ph" data-shelter="${s.id}" aria-label="Open ${s.name}"><img src="${A.shelterPhoto}" alt="" style="width:128px"><img src="${A.interior}" alt="" style="width:149px"></button>
-    <div class="nm"><button class="t3" data-shelter="${s.id}" style="text-align:left">${s.name}</button><span class="mono">${s.mi} mi</span></div>
-    <div class="body" style="margin-top:6px">${s.addr}</div>
+    <div class="nm"><button class="t3" data-shelter="${s.id}" style="text-align:left">${s.name}</button><span class="body">${s.mi} mi</span></div>
+    <div class="body" style="margin-top:5px">${s.addr}</div>
     <div class="mono" style="margin-top:26px">${s.full}% full · ${s.open} beds open</div>
     <div class="seg" style="margin-top:9px;flex-wrap:nowrap">${s.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
     <button class="btn" style="width:100%;justify-content:center;margin-top:auto" data-nop>Get directions</button></div>`;
@@ -691,11 +699,16 @@ scr.addEventListener('input', e => {
   const t = e.target;
   if(t.dataset.f) S.form[t.dataset.f] = t.value;
   if(t.dataset.s) S[t.dataset.s] = t.value;
+  if(t.dataset.cdraft) S.draft[t.dataset.cdraft] = t.value;
 });
 scr.addEventListener('change', e => {
   if(e.target.id === 'd-photo' && e.target.files[0]){ const r = new FileReader(); r.onload = () => { S.photo = r.result; refresh(); }; r.readAsDataURL(e.target.files[0]); }
 });
-scr.addEventListener('submit', e => { e.preventDefault(); if(e.target.id==='login') go('home'); });
+scr.addEventListener('submit', e => { e.preventDefault(); if(e.target.id==='login') return go('home');
+  const id = e.target.dataset.cform; if(!id) return;
+  const x = (S.draft[id]||'').trim(); if(!x) return e.target.querySelector('input').focus();
+  (S.added[id] = S.added[id]||[]).unshift({t:'2sec ago', n:'Karina Marin', x}); S.draft[id] = ''; refresh();
+});
 scr.addEventListener('keydown', e => {
   if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('tap')){ e.preventDefault(); e.target.click(); }
 });
