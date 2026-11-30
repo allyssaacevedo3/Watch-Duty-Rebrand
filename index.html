@@ -156,7 +156,9 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px}
 .ccard .ph img{height:100px;object-fit:cover;display:block;pointer-events:none}
 .ccard .nm{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
 .peek{position:absolute;left:0;right:0;bottom:92px;height:71px;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:4;display:block;text-align:left;padding:0 32px}
-.peek .row{display:flex;gap:8px;align-items:center;margin-top:12px}
+/* a <button> centres its content, so pin the handle and sort row to the top like Figma */
+.peek .grab{position:absolute;left:50%;top:8px;margin:0!important;transform:translateX(-50%)}
+.peek .row{position:absolute;left:32px;top:24px;display:flex;gap:8px;align-items:center;margin:0}
 .sheet.up{top:140px;z-index:6;animation:sheetup .25s ease-out}
 @keyframes sheetup{from{transform:translateY(300px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sheet.up{animation:none}.map.anim .mimg,.map.anim .mk{transition:none}}
