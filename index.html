@@ -245,6 +245,12 @@ html.app .holder{position:fixed;left:0;top:0;width:100%!important;height:100lvh;
 html.app .device{border-radius:0;padding:0;box-shadow:none;background:#fff;width:393px;height:auto}
 html.app .screen{border-radius:0}
 html.app .island,html.app .status,html.app .homebar{display:none}
+/* Home-screen app on iOS 26+: while the page is no taller than the viewport, iOS gives a
+   black-translucent standalone app a viewport that is short by the status-bar height
+   (WebKit 301108 / 301994) and never paints below it, so the tab bar got squeezed up.
+   Making html one status bar taller (capped at the large viewport, so nothing scrolls)
+   gets the full screen back. Same fix as frappe-ui#1289. */
+@media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 #sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
 
