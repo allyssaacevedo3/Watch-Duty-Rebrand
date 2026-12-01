@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Watch Duty">
 <meta name="theme-color" content="#ffffff">
 <title>CD5 Shelter Prototype</title>
@@ -251,10 +251,6 @@ html.app .island,html.app .status,html.app .homebar{display:none}
    Making html one status bar taller (capped at the large viewport, so nothing scrolls)
    gets the full screen back. Same fix as frappe-ui#1289. */
 @media (display-mode: standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
-/* When that bug is detected, fit() makes the page itself exactly screen-tall and lays the
-   app out in the page (not pinned to the short viewport), so it can draw all the way down. */
-html.app.tall,html.app.tall body{position:static;overflow:hidden}
-html.app.tall .holder{position:absolute}
 #sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
 
@@ -704,7 +700,8 @@ function render(name){
   if(['o2','o3','profile','resp','apply','alerts','wprofile','wfeed','pick','details','sent'].includes(name)){ const b=document.createElement('div'); b.className='sbg'; el.appendChild(b); }
   views.replaceChildren(el);
   paintTabs(r.tab);
-  if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : name==='o1' ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c; }
+  if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : name==='o1' ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c;
+    const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = name==='o1' ? '#AE0100' : '#ffffff'; }
   paintEm(name, r.tab);
   el.querySelectorAll('.map').forEach(mapInit);
   current = name;
@@ -811,14 +808,11 @@ function fit(){
          strip and cut it off, so use the real window height; the tab bar then always fits. */
       const vv = window.visualViewport;
       H = Math.round(Math.max(H, vv && !vv.offsetTop ? vv.height : 0)); top = 0;
-      /* iOS 26+ bug: the view comes up short by the status bar (e.g. 793 instead of 852) and
-         the tab bar would end 59pt above the bottom. Size the page to the real screen
-         height instead, in normal page flow, which iOS does draw. */
-      const SH = Math.max(screen.width, screen.height);
-      const tall = W < H && SH > H && SH - H <= 80;
-      document.documentElement.classList.toggle('tall', tall);
-      if(tall){ H = SH; document.documentElement.style.height = document.body.style.height = SH + 'px'; }
-      else { document.documentElement.style.height = document.body.style.height = ''; }
+      /* Installed with the solid ("default") status bar, iOS gives the app the screen below
+         the status bar and draws all of it, avoiding the iOS 26 bug that cut off the tab bar
+         under the see-through status bar. Line the frame up so Figma's y matches the
+         screen's y: the frame's own top status-bar strip sits under iOS's status bar. */
+      if(!inset && W < H) top = H - 852*s;
     } else {
       /* Safari tab: the real status bar sits above the page, so the frame's own status-bar strip is tucked away. */
       top = inset > 0 ? 0 : -54*s;
@@ -842,7 +836,6 @@ function fit(){
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
 addEventListener('pageshow', fit); addEventListener('load', () => { fit(); setTimeout(fit, 300); setTimeout(fit, 1000); }); fit();
-addEventListener('scroll', () => { if(document.documentElement.classList.contains('tall') && scrollY) scrollTo(0, 0); }, {passive:true});
 [150, 600, 1500].forEach(t => setTimeout(fit, t));  /* iOS settles the real window size a moment after launch */
 /* let mouse users drag the shelter carousel like a finger would */
 (function(){
