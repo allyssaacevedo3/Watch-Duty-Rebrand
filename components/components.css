@@ -1,9 +1,15 @@
+/* Figma fonts: GT Planar (Grilli Type) + FKT Sinvoll Sans Mono (Formerly Known), trial versions.
+   local() uses the copy installed on this Mac; the files in fonts/ cover other devices.
+   Figma only uses Rg and Bd, so 400-500 map to Rg and 600-800 to Bd. */
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Rg"),local("GT Planar Trial Rg"),url("../fonts/GT-Planar-Regular-Trial.otf") format("opentype");font-weight:100 500;font-style:normal;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Bd"),local("GT Planar Trial Bd"),url("../fonts/GT-Planar-Bold-Trial.otf") format("opentype");font-weight:600 800;font-style:normal;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Bl"),local("GT Planar Trial Bl"),url("../fonts/GT-Planar-Black-Trial.otf") format("opentype");font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:"FKT Sinvoll Sans Mono";src:local("FKTSinvollSansMonoTrial-Regular"),local("FKT Sinvoll Sans Mono Trial Regular"),url("../fonts/FKTSinvollSansMono_Rg.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap}
 /* Watch Duty component library, built from the Figma "🧩 Components" page.
-   Fonts: Figma uses GT Planar + FKT Sinvoll Sans Mono; code substitutes
-   Instrument Sans and DM Mono (same as the app prototype). */
+   Fonts: GT Planar + FKT Sinvoll Sans Mono, same as Figma (Instrument Sans / DM Mono only as fallbacks). */
 :root{
-  --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
-  --mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --sans:"GT Planar","Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"FKT Sinvoll Sans Mono","DM Mono",ui-monospace,Menlo,monospace;
   --yellow:#FFB30F; --yellow3:#FFD988; --yellow4:#FFE6B1; --yellow5:#FFF4DB; --yellow-dark:#E79F00;
   --red:#E82625; --red-deep:#AE0100; --red3:#FF6865;
   --indigo:#505077; --indigo2:#7474A3; --indigo3:#9797BA; --indigo5:#DCDCE8;
@@ -22,7 +28,7 @@
 .wd-ico svg{display:block;width:100%;height:100%}
 
 /* ---------- Button ---------- */
-.wd-btn{font:500 16px/18px var(--sans);color:var(--ink);height:36px;box-sizing:border-box;border-radius:8px;
+.wd-btn{font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);height:36px;box-sizing:border-box;border-radius:8px;
   display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px;border:1px solid var(--ink);
   background:var(--yellow3);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
   transition:background .12s,border-color .12s,color .12s}
@@ -53,14 +59,14 @@
 .wd-btn.pill.is-selected .wd-ico.tone-dark{--b:#fff}
 
 /* ---------- Chip ---------- */
-.wd-chip{font:400 16px/18px var(--sans);color:var(--ink);display:inline-flex;align-items:center;padding:8px 16px;
+.wd-chip{font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);display:inline-flex;align-items:center;padding:8px 16px;
   border-radius:15px;border:1px solid #000;background:var(--indigo3);white-space:nowrap}
 .wd-chip.is-active{background:var(--indigo2)}
 
 /* ---------- Tile ---------- */
 .wd-tile{position:relative;width:103px;height:96px;box-sizing:border-box;padding:12px 8px;border:1px solid var(--ink);
   background:var(--yellow3);display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;
-  font:500 16px/18px var(--sans);color:var(--ink);text-align:center;-webkit-tap-highlight-color:transparent;transition:background .12s}
+  font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);text-align:center;-webkit-tap-highlight-color:transparent;transition:background .12s}
 .wd-tile.is-active{background:var(--yellow)}
 .wd-tile>.wd-ico{width:32px;height:32px}
 .wd-tile .t{width:87px}
@@ -71,7 +77,7 @@
 .wd-search{width:328px;height:36px;box-sizing:border-box;background:#fff;border:1px solid var(--ink);display:flex;align-items:center}
 .wd-search .g{width:36px;height:34px;padding-left:4px;flex:none;display:flex;align-items:center;justify-content:center}
 .wd-search .g svg{width:20px;height:20px}
-.wd-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 16px/18px var(--sans);color:var(--ink);padding:0 8px 0 4px}
+.wd-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);padding:0 8px 0 4px}
 .wd-search input::placeholder{color:var(--ink4)}
 
 /* ---------- Grouped table view (iOS style form) ---------- */
@@ -85,11 +91,11 @@
 .wd-box{box-sizing:border-box;border:1px solid var(--ink);background:#fff;color:var(--ink)}
 .wd-large{padding:32px 16px;font:700 50px/60px var(--sans);text-align:center}
 .wd-centered{width:157px;padding:8px 32px;font:400 16px/20px var(--sans);text-align:center;border:0;background:transparent}
-.wd-title1{width:fit-content;min-width:274px;max-width:100%;padding:10px;background:var(--yellow);font:500 36px/34px var(--sans)}
+.wd-title1{width:274px;padding:10px;background:var(--yellow);font:400 36px/34px var(--sans);letter-spacing:.38px}
 
 .wd-lc{width:328px;display:flex;flex-direction:column;align-items:flex-start}
-.wd-lc .lab{background:var(--yellow);border:1px solid var(--ink);padding:8px;font:400 15px/18px var(--mono);color:var(--ink2);margin-bottom:-1px;position:relative}
-.wd-lc .con{align-self:stretch;border:1px solid var(--ink);background:#fff;padding:8px;font:400 16px/20px var(--sans);color:var(--ink)}
+.wd-lc .lab{background:var(--yellow);border:1px solid var(--ink);padding:8px;font:400 15px/18px var(--mono);letter-spacing:-.08px;color:var(--ink2);margin-bottom:-1px;position:relative}
+.wd-lc .con{align-self:stretch;border:1px solid var(--ink);background:#fff;padding:8px;font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink)}
 
 .wd-forecast{display:flex;gap:8px}
 .wd-forecast .d{width:78px;box-sizing:border-box;border:1px solid #000;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -101,9 +107,9 @@
 .wd-shelter{width:329px;box-sizing:border-box;padding:12px;border:1px solid var(--ink);background:var(--yellow);
   display:flex;flex-direction:column;gap:6px;color:var(--ink);cursor:pointer;transition:background .12s;-webkit-tap-highlight-color:transparent}
 .wd-shelter.is-active{background:var(--yellow-dark)}
-.wd-shelter .ttl{font:700 20px/22px var(--sans)}
+.wd-shelter .ttl{font:700 20px/22px var(--sans);letter-spacing:-.43px}
 .wd-shelter .dist{font:400 15px/18px var(--mono)}
-.wd-shelter .addr{font:400 15px/19px var(--sans)}
+.wd-shelter .addr{font:400 15px/18px var(--sans);letter-spacing:-.43px}
 .wd-shelter .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .wd-shelter.is-active .wd-chip{background:var(--indigo2)}
 
