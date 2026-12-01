@@ -692,6 +692,7 @@ function render(name){
   if(['o2','o3','profile','resp','apply','alerts','wprofile','wfeed','pick','details','sent'].includes(name)){ const b=document.createElement('div'); b.className='sbg'; el.appendChild(b); }
   views.replaceChildren(el);
   paintTabs(r.tab);
+  if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : name==='o1' ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c; }
   paintEm(name, r.tab);
   el.querySelectorAll('.map').forEach(mapInit);
   current = name;
@@ -791,13 +792,13 @@ function fit(){
     let W = window.innerWidth, H = window.innerHeight, inset = pr.offsetHeight;
     let s = W / 393, top;
     if(standalone){
-      /* Home-screen app: iOS can report a short window and no safe area right at launch,
-         which pushed the app up and left a white gap. The app always owns the whole
-         screen here, so size from the screen itself and start the frame at the very top. */
-      const portrait = H >= W;
-      const sw = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-      const sh = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      W = sw; H = Math.max(H, sh); s = W / 393; top = 0;
+      /* Home-screen app: start the frame at the very top (under the real status bar) and
+         size it to the web view iOS actually gives us. Some iOS versions (WebKit bug 301994,
+         still open on iOS 27) make that view shorter than the screen by the top safe area and
+         draw a blank strip below it. Sizing from screen.height pushed the tab bar into that
+         strip and cut it off, so use the real window height; the tab bar then always fits. */
+      const vv = window.visualViewport;
+      H = Math.round(Math.max(H, vv && !vv.offsetTop ? vv.height : 0)); top = 0;
     } else {
       /* Safari tab: the real status bar sits above the page, so the frame's own status-bar strip is tucked away. */
       top = inset > 0 ? 0 : -54*s;
