@@ -250,7 +250,11 @@ html.app .island,html.app .status,html.app .homebar{display:none}
    (WebKit 301108 / 301994) and never paints below it, so the tab bar got squeezed up.
    Making html one status bar taller (capped at the large viewport, so nothing scrolls)
    gets the full screen back. Same fix as frappe-ui#1289. */
-@media (display-mode: standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+@media (display-mode: standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
+/* When that bug is detected, fit() makes the page itself exactly screen-tall and lays the
+   app out in the page (not pinned to the short viewport), so it can draw all the way down. */
+html.app.tall,html.app.tall body{position:static;overflow:hidden}
+html.app.tall .holder{position:absolute}
 #sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
 
@@ -805,6 +809,14 @@ function fit(){
          strip and cut it off, so use the real window height; the tab bar then always fits. */
       const vv = window.visualViewport;
       H = Math.round(Math.max(H, vv && !vv.offsetTop ? vv.height : 0)); top = 0;
+      /* iOS 26+ bug: the view comes up short by the status bar (e.g. 793 instead of 852) and
+         the tab bar would end 59pt above the bottom. Size the page to the real screen
+         height instead, in normal page flow, which iOS does draw. */
+      const SH = Math.max(screen.width, screen.height);
+      const tall = W < H && SH > H && SH - H <= 80;
+      document.documentElement.classList.toggle('tall', tall);
+      if(tall){ H = SH; document.documentElement.style.height = document.body.style.height = SH + 'px'; }
+      else { document.documentElement.style.height = document.body.style.height = ''; }
     } else {
       /* Safari tab: the real status bar sits above the page, so the frame's own status-bar strip is tucked away. */
       top = inset > 0 ? 0 : -54*s;
@@ -827,7 +839,8 @@ function fit(){
   const h = document.getElementById('holder'); h.style.width = 421*s + 'px'; h.style.height = 880*s + 'px';
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
-addEventListener('pageshow', fit); addEventListener('load', fit); fit();
+addEventListener('pageshow', fit); addEventListener('load', () => { fit(); setTimeout(fit, 300); setTimeout(fit, 1000); }); fit();
+addEventListener('scroll', () => { if(document.documentElement.classList.contains('tall') && scrollY) scrollTo(0, 0); }, {passive:true});
 [150, 600, 1500].forEach(t => setTimeout(fit, t));  /* iOS settles the real window size a moment after launch */
 /* let mouse users drag the shelter carousel like a finger would */
 (function(){
