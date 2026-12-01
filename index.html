@@ -589,7 +589,9 @@ sent(){ const p = S.posts.find(x=>x.id===S.editing) || S.posts[0]; return {tab:'
 const emodal = document.getElementById('emodal'), emshade = document.getElementById('emshade'), emh = emodal.querySelector('.h');
 function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.toggle('on', open); emh.setAttribute('aria-expanded', open); emodal.style.bottom = ''; }
 function paintEm(name, tab){
-  const show = !S.watchman && !!tab && (name !== 'home' || S.alertMin);
+  /* No emergency reminder anywhere in the Watchman flows (signing up, then the Watchman views). */
+  const watchFlow = S.watchman || ['resp','apply','thanks','wprofile','wmap','wfeed','pick','details','sent'].includes(name);
+  const show = !watchFlow && !!tab && (name !== 'home' || S.alertMin);
   emodal.hidden = !show; scr.classList.toggle('em', show); setEm(false);
 }
 (function(){
