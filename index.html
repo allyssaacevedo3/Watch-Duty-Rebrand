@@ -350,7 +350,7 @@ const fresh = () => ({
   form:{dob:'03/16/1980',marital:'Married',kids:'Yes',commit:'Yes',more:'',why:''},
   picks:['tornado','storm'], distance:'9 miles', details:'Funnel cloud touching down near Loop 288', photo:null,
   posts:[], editing:null, added:{}, draft:{},
-  sos:false, sosAsk:false, sosAt:'', sosAck:'', sosEnd:''
+  sosBar:false, sos:false, sosAsk:false, sosAt:'', sosAck:'', sosEnd:''
 });
 let S = fresh();
 let current = null, stack = [];
@@ -362,7 +362,7 @@ const cta = (txt, attrs) => `<button class="btn" ${attrs}>${txt} ${I.arrow}</but
 const pin = (id, [x,y], sel) => `<button class="mk pin ${sel?'sel':''}" data-x="${x}" data-y="${y}" data-pin="${id}" aria-label="${SHELTERS.find(s=>s.id===id).name}">${I.pin}</button>`;
 const mapbtns = () => `<button class="mapbtn" style="left:329px;top:105px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
   <button class="mapbtn" style="left:329px;top:152px" data-nop aria-label="Search">${F.search}</button>
-  <button class="mapbtn sos" style="left:329px;top:199px" data-go="sosCount" aria-label="SOS: send your location to 911">SOS</button>`;
+  <button class="mapbtn sos" style="left:329px;top:199px" data-act="sostoggle" aria-pressed="${!!S.sosBar}" aria-label="SOS: show the hold-to-send bar">SOS</button>`;
 
 function post(p){
   const avatar = p.img ? `<img class="av" src="${p.img}" alt="">` : `<span class="av txt">${p.initials}</span>`;
@@ -478,7 +478,7 @@ home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="ho
     <button class="min" data-act="alertmin" aria-label="Minimize the warning">${I.collapse}</button>
     <p style="font-size:28px;line-height:28px;letter-spacing:-.4px">Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
-  </div>`}${sosBar()}</div>`}; },
+  </div>`}${S.sosBar ? sosBar() : ''}</div>`}; },
 
 list(){
   const card = s => `<div class="ccard" data-card="${s.id}"><button class="ph" data-shelter="${s.id}" aria-label="Open ${s.name}"><img src="${A.shelterPhoto}" alt="" style="width:128px"><img src="${A.interior}" alt="" style="width:149px"></button>
@@ -575,8 +575,8 @@ wprofile(){ return {tab:'me', html:`<div class="view"><div class="scroll pad" st
 wmap(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="wmap"><img class="mimg" src="${A.watchMap}" alt="Map around Dayton, TX" draggable="false">
   <div class="mk tl" data-x="150" data-y="380" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div></div>
   ${mapbtns()}
-  <button style="position:absolute;left:31px;top:calc(655px - var(--dy,0px));width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
-    <div style="font:400 20px/22px var(--sans)">See an emergency?</div><div class="mono" style="margin-top:6px;color:var(--ink2)">Tap the megaphone to alert our neighbors.</div></button>
+  ${S.sosBar ? sosBar() : `<button style="position:absolute;left:31px;top:calc(655px - var(--dy,0px));width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
+    <div style="font:400 20px/22px var(--sans)">See an emergency?</div><div class="mono" style="margin-top:6px;color:var(--ink2)">Tap the megaphone to alert our neighbors.</div></button>`}
   </div>`}; },
 
 wfeed(){ const mine = S.posts.map(p=>({id:p.id,img:A.sam,name:'Sam Wallis',role:'Watchman · Overhill Rd',title:p.title,meta:'just now · Dayton, TX',text:p.text,mine:true,cls:'mine'}));
@@ -834,6 +834,7 @@ function carInit(){
 /* ---------- navigation ---------- */
 const views = document.getElementById('views');
 function render(name){
+  if(name !== current) S.sosBar = false; /* the SOS bar only shows after tapping SOS on this screen */
   clearInterval(sosT);
   const r = V[name]();
   const wrap = document.createElement('div'); wrap.innerHTML = r.html.trim();
@@ -848,7 +849,7 @@ function render(name){
   current = name;
   if(name === 'list') carInit();
   document.getElementById('status').classList.toggle('light', name==='o1'||name==='sosCount');
-  if(name === 'home') sosHoldInit();
+  sosHoldInit();
   if(name === 'sosCount') sosCountInit();
   document.getElementById('homebar').classList.toggle('light', name==='o1'||name==='sosCount');
   document.getElementById('mode').innerHTML = 'Mode: <b>' + (S.watchman ? 'Watchman' : S.pending ? 'Application under review' : 'Community member') + '</b>';
@@ -894,6 +895,7 @@ scr.addEventListener('click', e => {
       stack = ['wfeed']; render('sent'); return toast('Alert sent to 100 community members.');
     }
     case 'edit': S.editing = id; return go('pick');
+    case 'sostoggle': S.sosBar = !S.sosBar; return refresh();
     case 'sosnow': return sosSend();
     case 'soscancel': clearInterval(sosT); toast('SOS cancelled. Nothing was sent.'); return back();
     case 'call911': return toast('Demo: this would call 911.');
