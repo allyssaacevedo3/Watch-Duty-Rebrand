@@ -10,7 +10,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const FIGMA = {
   tabBar: [760, 852],
   tabIcon: [777, 819],
-  homeCardTop: 217,
+  homeCardTop: 251, // moved down from 217 to make room for the SOS button
   carouselTop: 351,
   shelterSheetTop: 689,
   reminderTop: 713,
@@ -18,6 +18,7 @@ const FIGMA = {
 
 const SHELTER_SCREENS = ['list', 'detail', 'alerts', 'profile'];
 const WATCHMAN_SCREENS = ['resp', 'apply', 'thanks', 'wprofile', 'wmap', 'wfeed', 'pick', 'details', 'sent'];
+const SOS_SCREENS = ['sosSent', 'sosStatus', 'sosDone'];
 
 // Pretend to be an iPhone 16 home-screen app. `windowH` is the height iOS gives the page:
 // 852 with the see-through status bar, 793 (852 minus the 59pt status bar) with the solid one.
@@ -75,7 +76,7 @@ for (const [label, windowH] of [['see-through status bar', 852], ['solid status 
   });
 }
 
-test('emergency reminder: shelter screens only, never in the Watchman flow', async ({ browser }) => {
+test('emergency reminder: shelter screens only, never in the Watchman or SOS flow', async ({ browser }) => {
   const { ctx, page, errors } = await homeScreenApp(browser, 852);
   for (const name of SHELTER_SCREENS) {
     await show(page, name);
@@ -83,6 +84,10 @@ test('emergency reminder: shelter screens only, never in the Watchman flow', asy
   }
   for (const name of WATCHMAN_SCREENS) {
     await show(page, name, { watchman: !['resp', 'apply', 'thanks'].includes(name) });
+    expect(await page.locator('#emodal').isHidden(), `reminder should be hidden on ${name}`).toBe(true);
+  }
+  for (const name of SOS_SCREENS) {
+    await show(page, name);
     expect(await page.locator('#emodal').isHidden(), `reminder should be hidden on ${name}`).toBe(true);
   }
   expect(errors).toEqual([]);

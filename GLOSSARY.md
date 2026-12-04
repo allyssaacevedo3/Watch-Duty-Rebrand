@@ -13,3 +13,5 @@ One name per part of the app. Use these in Figma, in code comments and in reques
 | Watchman | | A community member approved to post local updates | responder |
 | Watchman flow | `SCREENS[...].flow = 'watchman'` | Signing up as a Watchman, then the Watchman screens | Watchman view |
 | Watchman alert | `S.posts` | An update a Watchman posts, which others can comment on | post |
+| SOS | `sosCount`, `sosSent`, `sosStatus`, `sosDone` | Sending your location to 911: countdown, location sent, help on the way, cancelled | |
+| SOS bar | `.sosbar` | The hold-to-send red bar on the home map | |
