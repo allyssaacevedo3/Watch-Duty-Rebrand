@@ -198,6 +198,10 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .acts button.cm.on{background:#86B8CC}
 .acts .btn{font:400 16px/18px var(--sans);letter-spacing:-.43px;height:36px;padding:0 16px;border-radius:8px;border:1px solid #000;background:var(--ink);color:#fff}
 .sbg{position:absolute;top:0;left:0;right:0;height:54px;background:#fff;z-index:15;pointer-events:none}
+/* soft edge under the status bar: content blurs and fades out instead of a hard cut (shows once scrolled) */
+.sbg::after{content:"";position:absolute;left:0;right:0;top:54px;height:28px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent);opacity:0;transition:opacity .2s}
+.sbg.on::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.sbg::after{transition:none}}
 .acts svg{width:24px;height:24px;display:block}
 .acts button.on:not(.cm) svg path{fill:var(--ink)}
 .cmt{background:#fff;border:1px solid var(--ink);padding:16px 16px 17px;margin-top:8px}
@@ -839,7 +843,8 @@ function render(name){
   const r = V[name]();
   const wrap = document.createElement('div'); wrap.innerHTML = r.html.trim();
   const el = wrap.firstElementChild;
-  if(['o2','o3','profile','resp','apply','alerts','wprofile','wfeed','pick','details','sent'].includes(name)){ const b=document.createElement('div'); b.className='sbg'; el.appendChild(b); }
+  if(['o2','o3','profile','resp','apply','alerts','wprofile','wfeed','pick','details','sent','sosSent','sosDone'].includes(name)){ const b=document.createElement('div'); b.className='sbg'; el.appendChild(b);
+    const sc = el.querySelector('.scroll'); if(sc){ const f = () => b.classList.toggle('on', sc.scrollTop > 2); sc.addEventListener('scroll', f, {passive:true}); f(); } }
   views.replaceChildren(el);
   paintTabs(r.tab);
   if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : (name==='o1'||name==='sosCount') ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c;
