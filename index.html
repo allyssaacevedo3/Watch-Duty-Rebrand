@@ -251,6 +251,35 @@ html.app .island,html.app .status,html.app .homebar{display:none}
    Making html one status bar taller (capped at the large viewport, so nothing scrolls)
    gets the full screen back. Same fix as frappe-ui#1289. */
 @media (display-mode: standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
+/* Emergency SOS: send your location to 911 (Figma Week 12 / Alerting Authorities 1-7) */
+.mapbtn.sos{background:var(--red-deep);border-radius:6px;color:#fff;font:700 12px/36px var(--sans);text-align:center;letter-spacing:.2px}
+.sosbar{position:absolute;left:24px;top:calc(658px - var(--dy,0px));width:345px;height:72px;background:var(--red-deep);border:1px solid var(--ink);border-radius:8px;overflow:hidden;z-index:5;display:block;text-align:left;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.screen.em .sosbar{top:calc(611px - var(--dy,0px))}
+.sosbar .fp{position:absolute;left:0;top:0;bottom:0;width:0;background:#A40100}
+.sosbar .ln{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--yellow)}
+.sosbar .bd{position:absolute;left:12px;top:12px;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--red-deep);font:700 16px/48px var(--sans);text-align:center}
+.sosbar .tt{position:absolute;left:72px;top:13px;font:700 20px/22px var(--sans);letter-spacing:-.43px}
+.sosbar .st{position:absolute;left:72px;top:41px;font:400 15px/18px var(--mono);letter-spacing:-.08px}
+.sosbar .sc{position:absolute;right:14px;top:14px;width:48px;height:24px;background:var(--yellow);color:var(--ink);font:400 15px/24px var(--mono);text-align:center}
+.sosov{position:absolute;inset:0 0 92px 0;background:rgba(45,45,45,.8);z-index:4;color:#fff;text-align:center;pointer-events:none}
+.sosov h2{position:absolute;left:40px;right:40px;top:112px;margin:0;font:400 36px/34px var(--sans);letter-spacing:.38px}
+.sosov p{position:absolute;left:66px;right:66px;top:170px;margin:0;font:400 15px/18px var(--mono);letter-spacing:-.08px}
+.sosov .ring{position:absolute;left:96px;top:268px;width:200px;height:200px}
+.sosov .ring b{position:absolute;inset:20px;border-radius:50%;background:var(--red-deep);display:grid;place-items:center;font:700 50px/1 var(--sans)}
+.sosov .n{position:absolute;left:0;right:0;top:492px;font:700 36px/40px var(--sans);color:var(--yellow)}
+.sosov .u{position:absolute;left:0;right:0;top:538px;font:400 15px/18px var(--mono)}
+.sbig{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:8px;border:1px solid var(--ink);font:700 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);background:#fff}
+.sbig.y{background:var(--yellow)} .sbig.d{background:var(--ink);color:#fff} .sbig.r{background:var(--red-deep);color:#fff;border-color:var(--red-deep)}
+.sbig svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.lrow{display:flex}.lrow .lab{border-bottom:1px solid #000;width:110px;flex:none}.lrow .val{font:400 15px/18px var(--mono);letter-spacing:-.08px;border-left:0}
+.livechip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;font:400 15px/18px var(--mono);letter-spacing:-.08px}
+.livechip i{width:10px;height:10px;border-radius:50%;background:currentColor;animation:sospulse 1.4s ease-in-out infinite}
+@keyframes sospulse{50%{opacity:.25}}
+.sosask{position:absolute;inset:0;z-index:30}
+.sosask .sh{position:absolute;inset:0;background:rgba(45,45,45,.7)}
+.sosask .sheet2{position:absolute;left:0;right:0;bottom:0;height:440px;background:#fff;border-radius:24px 24px 0 0;padding:40px 32px 0;animation:sheetup .25s ease-out}
+.sosask .sheet2 > i{position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--ink4)}
+@media (prefers-reduced-motion:reduce){.livechip i,.sosask .sheet2{animation:none}}
 #sa-probe{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:0;visibility:hidden;pointer-events:none}
 </style>
 
@@ -277,7 +306,7 @@ html.app .island,html.app .status,html.app .homebar{display:none}
 
   <aside class="panel">
     <div class="eyebrow">CD5 VXD · concept prototype</div>
-    <h1>Seek shelter, become a Watchman, post an alert</h1>
+    <h1>Seek shelter, become a Watchman, post an alert, send an SOS</h1>
     <p>Tap through the phone like a real app. Fields take real typing. Maps drag, pinch and scroll-zoom, and the arrow button recenters them.</p>
     <div class="mode" id="mode">Mode: <b>Community member</b></div>
     <div class="jump">
@@ -286,6 +315,7 @@ html.app .island,html.app .status,html.app .homebar{display:none}
       <button data-jump="alerts">Watchman alerts <span>feed</span></button>
       <button data-jump="profile">Become a Watchman <span>4 screens</span></button>
       <button data-jump="wmap">Post an alert <span>5 screens</span></button>
+      <button data-jump="sos">Send location in an emergency <span>hold SOS</span></button>
       <button data-jump="reset">Restart from the beginning <span>↺</span></button>
     </div>
   </aside>
@@ -319,7 +349,8 @@ const fresh = () => ({
   likes:{bobby:false,dana:false,bob:false,mandy:false}, dislikes:{}, open:{bobby:false},
   form:{dob:'03/16/1980',marital:'Married',kids:'Yes',commit:'Yes',more:'',why:''},
   picks:['tornado','storm'], distance:'9 miles', details:'Funnel cloud touching down near Loop 288', photo:null,
-  posts:[], editing:null, added:{}, draft:{}
+  posts:[], editing:null, added:{}, draft:{},
+  sos:false, sosAsk:false, sosAt:'', sosAck:'', sosEnd:''
 });
 let S = fresh();
 let current = null, stack = [];
@@ -330,7 +361,8 @@ const labeled = (label, inner) => `<div class="field"><span class="lab">${label}
 const cta = (txt, attrs) => `<button class="btn" ${attrs}>${txt} ${I.arrow}</button>`;
 const pin = (id, [x,y], sel) => `<button class="mk pin ${sel?'sel':''}" data-x="${x}" data-y="${y}" data-pin="${id}" aria-label="${SHELTERS.find(s=>s.id===id).name}">${I.pin}</button>`;
 const mapbtns = () => `<button class="mapbtn" style="left:329px;top:105px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
-  <button class="mapbtn" style="left:329px;top:152px" data-nop aria-label="Search">${F.search}</button>`;
+  <button class="mapbtn" style="left:329px;top:152px" data-nop aria-label="Search">${F.search}</button>
+  <button class="mapbtn sos" style="left:329px;top:199px" data-go="sosCount" aria-label="SOS: send your location to 911">SOS</button>`;
 
 function post(p){
   const avatar = p.img ? `<img class="av" src="${p.img}" alt="">` : `<span class="av txt">${p.initials}</span>`;
@@ -442,11 +474,11 @@ o5(){ return {html:`<div class="view tap hist" data-go="home" role="button" tabi
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
-  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:217px;width:326px;padding:25px 17px 17px;z-index:3">
+  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:251px;width:326px;padding:25px 17px 17px;z-index:3">
     <button class="min" data-act="alertmin" aria-label="Minimize the warning">${I.collapse}</button>
     <p style="font-size:28px;line-height:28px;letter-spacing:-.4px">Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
-  </div>`}</div>`}; },
+  </div>`}${sosBar()}</div>`}; },
 
 list(){
   const card = s => `<div class="ccard" data-card="${s.id}"><button class="ph" data-shelter="${s.id}" aria-label="Open ${s.name}"><img src="${A.shelterPhoto}" alt="" style="width:128px"><img src="${A.interior}" alt="" style="width:149px"></button>
@@ -579,7 +611,115 @@ sent(){ const p = S.posts.find(x=>x.id===S.editing) || S.posts[0]; return {tab:'
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-act="del" data-id="${p.id}">Delete alert</button>${cta('Edit alert',`data-act="edit" data-id="${p.id}"`)}</div></div>
   <div style="display:flex;margin-top:36px"><span class="lab" style="border-bottom:1px solid #000">Sent to</span><span class="val mono" style="width:auto;font-family:var(--mono);font-size:15px">100 community members</span></div>
   </div></div>`}; }
+,
+/* ---------- Emergency SOS (Figma Week 12 / Alerting Authorities) ---------- */
+sosCount(){ return {light:true, html:`<div class="view" style="background:var(--red-deep);color:#fff">
+  <h1 class="t1" style="position:absolute;left:32px;top:110px;width:329px;text-wrap:initial">Sending your location to 911 in</h1>
+  <div id="sos-n" aria-live="assertive" style="position:absolute;left:28px;top:196px;font:700 180px/200px var(--sans)">5</div>
+  <div style="position:absolute;left:32px;top:calc(440px - var(--dy,0px));width:329px;border:1px solid #fff;padding-bottom:16px">
+    <span class="lab" style="border:0">What gets shared</span>
+    <div class="mono" style="padding:14px 14px 0;white-space:pre-line">• GPS location (±5 m)
+• Live updates every 30 s
+• Medical ID &amp; phone number
+• Battery level (42%)</div></div>
+  <button class="sbig y" style="position:absolute;left:32px;top:calc(640px - var(--dy,0px));width:329px;height:56px" data-act="sosnow">Send now ${I.arrow}</button>
+  <button class="sbig" style="position:absolute;left:32px;top:calc(712px - var(--dy,0px));width:329px;height:56px" data-act="soscancel">Cancel</button>
+  </div>`}; },
+sosSent(){ return {tab:'map', html:`<div class="view"><div class="scroll" style="padding:90px 33px 24px">
+  <h1 class="t1" style="text-wrap:initial">Location sent to 911</h1>
+  <div class="redcard" style="background:var(--red-deep);margin-top:28px;padding:17px">
+    <span class="lab" style="border:0">Your location</span>
+    <div style="font:700 28px/28px var(--sans);letter-spacing:-.26px;margin-top:14px">Near Hampton Park, Charleston, SC</div>
+    <div class="mono" style="margin-top:22px">32.7976° N, 79.9571° W<br>Accurate to ±5 m · ${esc(S.sosAt)}</div>
+    <span class="livechip" style="background:#fff;color:var(--red-deep);margin-top:16px"><i></i><span style="color:var(--ink)">Sharing live</span></span>
+  </div>
+  <div class="lrow" style="margin-top:26px"><span class="lab">Sent to</span><span class="val">Charleston County 911</span></div>
+  <div class="lrow" style="margin-top:8px"><span class="lab">Also told</span><span class="val">2 emergency contacts</span></div>
+  <p class="mono" style="margin:18px 0 0;color:var(--ink2)">Keep your phone on. Dispatch may call you from an unknown number.</p>
+  <div style="display:flex;gap:16px;margin-top:20px"><button class="sbig d" style="height:52px" data-act="call911">Call 911</button><button class="sbig y" style="height:52px" data-go="sosStatus">View status ${I.arrow}</button></div>
+  <button class="sbig" style="height:52px;margin-top:12px" data-act="sosask">I’m safe now · Cancel SOS</button>
+  </div>${sosAsk()}</div>`}; },
+sosStatus(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="sos"><img class="mimg" src="${A.homeMap}" alt="Map around your location" draggable="false">
+  <div class="mk tl" data-x="150" data-y="380" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px"><i style="width:12px;height:12px;border-radius:50%;background:var(--red-deep)"></i>Your location</div></div>
+  <div style="position:absolute;left:24px;top:60px;width:345px;background:#fff;border:1px solid var(--ink);padding:17px;z-index:3">
+    <h2 class="t3">Help is on the way</h2>
+    <ol style="list-style:none;margin:18px 0 0;padding:0;position:relative">
+      <i style="position:absolute;left:7px;top:12px;width:2px;height:68px;background:var(--ink)"></i>
+      ${[['Location sent',S.sosAt,1],['Received by dispatch',S.sosAck,1],['Fire crew en route','ETA 8 min',0]].map(([a,b,d])=>`<li style="display:flex;align-items:center;gap:11px;height:34px;position:relative">
+        <span style="width:16px;height:16px;border-radius:50%;flex:none;${d?'background:var(--ink)':'background:var(--yellow);border:2px solid var(--ink)'}"></span>
+        <span class="body" style="flex:1;${d?'':'font-weight:700'}">${a}</span><span class="mono" style="color:${d?'var(--ink3)':'var(--ink)'}">${b}</span></li>`).join('')}
+    </ol>
+    <div style="display:flex;gap:12px;margin-top:14px;align-items:center">
+      <span class="livechip" style="background:var(--red-deep);color:#fff;height:40px;flex:1"><i></i>Sharing live location</span>
+      <button class="sbig" style="width:64px;height:40px" data-act="sosask">Stop</button></div>
+  </div>
+  <div style="position:absolute;left:24px;top:calc(482px - var(--dy,0px));width:345px;background:var(--yellow);border:1px solid var(--ink);padding:13px;z-index:3">
+    <div style="font:400 20px/22px var(--sans);letter-spacing:-.43px">While you wait</div>
+    <p class="mono" style="margin:8px 0 0;color:var(--ink2)">Move away from smoke and stay low. Cover your nose and mouth with a damp cloth. Keep this screen open so your location stays fresh.</p></div>
+  <button class="sbig d" style="position:absolute;left:24px;top:calc(658px - var(--dy,0px));width:345px;height:64px;z-index:3" data-act="call911">Call 911</button>
+  ${sosAsk()}</div>`}; },
+sosDone(){ return {tab:'map', html:`<div class="view"><div class="scroll" style="padding:90px 33px 24px">
+  <h1 class="t1">SOS cancelled</h1>
+  <div style="margin-top:36px;background:#82C09A;border:1px solid var(--ink);padding:17px">
+    <span class="lab" style="background:#fff;border-bottom:1px solid #000">Marked safe</span>
+    <div style="font:700 28px/28px var(--sans);letter-spacing:-.26px;margin-top:14px">Glad you’re okay.</div>
+    <div class="mono" style="margin-top:24px">Location sharing stopped<br>${esc(S.sosEnd)}</div></div>
+  <div class="lrow" style="margin-top:26px"><span class="lab">Told</span><span class="val">Charleston County 911</span></div>
+  <div class="lrow" style="margin-top:8px"><span class="lab">Also told</span><span class="val">2 emergency contacts</span></div>
+  <p class="mono" style="margin:24px 0 0;color:var(--ink2)">If things change, tap SOS on the map again. It only takes a few seconds.</p>
+  <button class="sbig y" style="height:52px;margin-top:64px" data-act="sosmap">Back to map ${I.arrow}</button>
+  </div></div>`}; }
 };
+function sosAsk(){ return S.sosAsk ? `<div class="sosask" role="dialog" aria-modal="true" aria-label="Cancel your SOS?"><div class="sh" data-act="soskeep"></div><div class="sheet2"><i></i>
+  <h2 style="margin:0;font:400 28px/30px var(--sans);letter-spacing:.36px">Cancel your SOS?</h2>
+  <p class="mono" style="margin:14px 0 0;color:var(--ink2)">We’ll tell Charleston County 911 and your 2 emergency contacts that you’re safe, and stop sharing your location.</p>
+  <button class="sbig r" style="height:56px;margin-top:28px" data-act="sosyes">Yes, I’m safe · Cancel SOS</button>
+  <button class="sbig" style="height:56px;margin-top:14px" data-act="soskeep">Keep sharing my location</button>
+  <p class="mono" style="margin:18px 0 0;color:var(--ink3)">Still in danger? Keep sharing. You can call 911 at any time.</p></div></div>` : ''; }
+const clock = () => new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+/* Hold-to-send bar on the home map: hold 3 s to open the 911 countdown, let go to cancel. */
+function sosBar(){ return `<button class="sosbar" id="sosbar" aria-label="Hold for 3 seconds to send your location to 911"><span class="fp"></span><span class="ln"></span><span class="bd">SOS</span><span class="tt">Hold for SOS</span><span class="st">Sends your location to 911</span><span class="sc">3s</span></button>`; }
+function sosHoldInit(){
+  const bar = document.getElementById('sosbar'); if(!bar) return;
+  const view = bar.closest('.view'), HOLD = 3000, C = 2*Math.PI*94;
+  let t0 = 0, raf = 0, ov = null, done = false;
+  const q = sel => bar.querySelector(sel);
+  const paint = k => {
+    const left = Math.max(1, Math.ceil((HOLD - k*HOLD)/1000));
+    q('.fp').style.width = q('.ln').style.width = (k*100)+'%'; q('.sc').textContent = left+'s';
+    if(ov){ ov.querySelector('.arc').style.strokeDashoffset = C*(1-k); ov.querySelector('.n').textContent = left; ov.querySelector('.u').textContent = left===1 ? 'second left' : 'seconds left'; }
+  };
+  const start = e => {
+    if(t0) return; if(e && e.pointerId !== undefined){ try{ bar.setPointerCapture(e.pointerId); }catch(_){} }
+    done = false; t0 = performance.now();
+    q('.tt').textContent = 'Keep holding…'; q('.st').textContent = 'Release to cancel';
+    ov = document.createElement('div'); ov.className = 'sosov'; ov.setAttribute('aria-hidden','true');
+    ov.innerHTML = `<h2>Keep holding</h2><p>Your location sends to 911 when the ring fills. Lift your finger to cancel.</p>
+      <div class="ring"><svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="94" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/>
+      <circle class="arc" cx="100" cy="100" r="94" fill="none" stroke="#FFB30F" stroke-width="12" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)"/></svg><b>SOS</b></div>
+      <div class="n">3</div><div class="u">seconds left</div>`;
+    view.appendChild(ov);
+    const tick = now => { const k = Math.min(1, (now - t0)/HOLD); paint(k); if(k >= 1){ done = true; t0 = 0; return go('sosCount'); } raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  };
+  const stop = () => {
+    if(!t0 || done) return; cancelAnimationFrame(raf); t0 = 0;
+    if(ov){ ov.remove(); ov = null; }
+    q('.tt').textContent = 'Hold for SOS'; q('.st').textContent = 'Sends your location to 911'; paint(0); q('.sc').textContent = '3s';
+    toast('SOS not sent. Hold for 3 seconds to send.');
+  };
+  bar.addEventListener('pointerdown', e => { e.preventDefault(); start(e); });
+  bar.addEventListener('pointerup', stop); bar.addEventListener('pointercancel', stop);
+  bar.addEventListener('contextmenu', e => e.preventDefault());
+  bar.addEventListener('keydown', e => { if((e.key===' '||e.key==='Enter') && !e.repeat){ e.preventDefault(); start(); } });
+  bar.addEventListener('keyup', e => { if(e.key===' '||e.key==='Enter') stop(); });
+}
+let sosT;
+function sosCountInit(){
+  let n = 5; const el = document.getElementById('sos-n');
+  sosT = setInterval(() => { n--; if(n <= 0){ clearInterval(sosT); return sosSend(); } el.textContent = n; }, 1000);
+}
+function sosSend(){ clearInterval(sosT); S.sos = true; S.sosAt = clock(); const d = new Date(Date.now()+60000); S.sosAck = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); stack = []; render('sosSent'); toast('Location sent to Charleston County 911.'); }
 
 /* ---------- emergency reminder ---------- */
 const emodal = document.getElementById('emodal'), emshade = document.getElementById('emshade'), emh = emodal.querySelector('.h');
@@ -587,7 +727,7 @@ function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.t
 function paintEm(name, tab){
   /* No emergency reminder anywhere in the Watchman flows (signing up, then the Watchman views). */
   const watchFlow = S.watchman || ['resp','apply','thanks','wprofile','wmap','wfeed','pick','details','sent'].includes(name);
-  const show = !watchFlow && !!tab && (name !== 'home' || S.alertMin);
+  const show = !watchFlow && !name.startsWith('sos') && !!tab && (name !== 'home' || S.alertMin);
   emodal.hidden = !show; scr.classList.toggle('em', show); setEm(false);
 }
 (function(){
@@ -694,20 +834,23 @@ function carInit(){
 /* ---------- navigation ---------- */
 const views = document.getElementById('views');
 function render(name){
+  clearInterval(sosT);
   const r = V[name]();
   const wrap = document.createElement('div'); wrap.innerHTML = r.html.trim();
   const el = wrap.firstElementChild;
   if(['o2','o3','profile','resp','apply','alerts','wprofile','wfeed','pick','details','sent'].includes(name)){ const b=document.createElement('div'); b.className='sbg'; el.appendChild(b); }
   views.replaceChildren(el);
   paintTabs(r.tab);
-  if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : name==='o1' ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c;
-    const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = name==='o1' ? '#AE0100' : '#ffffff'; }
+  if(document.documentElement.classList.contains('app')){ const c = r.tab ? '#7474A3' : (name==='o1'||name==='sosCount') ? '#AE0100' : '#ffffff'; document.documentElement.style.background = c; document.body.style.background = c;
+    const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = (name==='o1'||name==='sosCount') ? '#AE0100' : '#ffffff'; }
   paintEm(name, r.tab);
   el.querySelectorAll('.map').forEach(mapInit);
   current = name;
   if(name === 'list') carInit();
-  document.getElementById('status').classList.toggle('light', name==='o1');
-  document.getElementById('homebar').classList.toggle('light', name==='o1');
+  document.getElementById('status').classList.toggle('light', name==='o1'||name==='sosCount');
+  if(name === 'home') sosHoldInit();
+  if(name === 'sosCount') sosCountInit();
+  document.getElementById('homebar').classList.toggle('light', name==='o1'||name==='sosCount');
   document.getElementById('mode').innerHTML = 'Mode: <b>' + (S.watchman ? 'Watchman' : S.pending ? 'Application under review' : 'Community member') + '</b>';
 }
 const TOP = ['home','alerts','profile','wmap','wfeed','wprofile'];
@@ -751,6 +894,13 @@ scr.addEventListener('click', e => {
       stack = ['wfeed']; render('sent'); return toast('Alert sent to 100 community members.');
     }
     case 'edit': S.editing = id; return go('pick');
+    case 'sosnow': return sosSend();
+    case 'soscancel': clearInterval(sosT); toast('SOS cancelled. Nothing was sent.'); return back();
+    case 'call911': return toast('Demo: this would call 911.');
+    case 'sosask': S.sosAsk = true; return refresh();
+    case 'soskeep': S.sosAsk = false; return refresh();
+    case 'sosyes': S.sosAsk = false; S.sos = false; S.sosEnd = clock(); stack = []; render('sosDone'); return toast('You’re marked safe. 911 has been told.');
+    case 'sosmap': stack = []; return render(S.watchman ? 'wmap' : 'home');
     case 'del': S.posts = S.posts.filter(p=>p.id!==id); S.editing = null; stack = []; render('wfeed'); return toast('Alert deleted.');
   }
 });
@@ -776,6 +926,7 @@ document.querySelector('.jump').addEventListener('click', e => {
   stack = [];
   if(j==='reset'){ S = fresh(); return start(); }
   if(j==='o1'){ return start(); }
+  if(j==='sos'){ S.watchman = false; S.alertMin = true; return render('home'); }
   if(j==='home'||j==='alerts'){ S.watchman = false; return render(j); }
   if(j==='profile'){ S.watchman = false; S.pending = false; return render('profile'); }
   if(j==='wmap'){ S.watchman = true; S.pending = false; return render('wmap'); }
