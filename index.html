@@ -186,7 +186,17 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .av.txt{display:grid;place-items:center;background:var(--indigo5);color:var(--indigo);font:700 16px/22px var(--sans);letter-spacing:-.43px;border-color:var(--indigo)}
 .who b{display:block;font:700 20px/22px var(--sans);letter-spacing:-.43px}
 .who span{font:400 15px/18px var(--mono);color:var(--ink3)}
-.acard{border:1px solid #000;padding:17px;margin-top:12px;background:var(--blue)}
+.acard{border:1px solid #000;padding:17px;margin-top:12px;background:var(--blue);position:relative}
+/* your own alert: pencil (Figma Pencil_NC) opens the edit flow */
+.acard .pen{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;color:#fff;border-radius:8px}
+.acard .pen:hover{background:rgba(0,0,0,.12)}
+.acard.mine h3{padding-right:34px}
+/* after posting: the confirmation holds ~3 s, then returns to the feed */
+.autoback{margin-top:28px;display:flex;flex-direction:column;gap:8px;color:var(--ink3)}
+.autoback i{display:block;height:4px;background:var(--line);overflow:hidden}
+.autoback i b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;animation:autoback 3s linear forwards}
+@keyframes autoback{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.autoback i b{animation:none}}
 .acard.gray{background:var(--ink4)}
 .acard.mine{background:var(--red);color:#fff}
 .acard.mine .meta{color:#fff}
@@ -377,7 +387,7 @@ function post(p){
     + `<form class="cadd" data-cform="${p.id}"><div class="r"><span class="k" aria-hidden="true">K</span><input data-cdraft="${p.id}" value="${esc(S.draft[p.id]||'')}" placeholder="Add a comment" aria-label="Add a comment" enterkeyhint="send"></div><button class="btn" type="submit">Comment</button></form>` : '';
   return `<article style="margin-bottom:28px">
     <div class="who">${avatar}<div><b>${p.name}</b><span>${p.role}</span></div></div>
-    <div class="acard ${p.cls||''}">
+    <div class="acard ${p.cls||''}">${p.mine ? `<button class="pen" data-act="edit" data-id="${p.id}" aria-label="Edit alert"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M18.219 11.7815L9.32056 20.6789C9.11068 20.8887 8.84419 21.0315 8.55493 21.0901L3.7063 22.0588C3.46424 22.107 3.21397 22.0953 2.97778 22.0237C2.74154 21.952 2.5263 21.8223 2.35181 21.6477C2.17753 21.4731 2.04919 21.2578 1.97778 21.0217C1.90641 20.7855 1.89419 20.5351 1.94263 20.2932L2.91138 15.4455C2.96949 15.156 3.1119 14.8899 3.32056 14.6809L12.219 5.78148L18.219 11.7815ZM17.2502 1.37132C17.6479 1.37138 18.0296 1.52962 18.3108 1.81078L22.1897 5.68968C22.4708 5.97096 22.6292 6.35257 22.6292 6.75023C22.6291 7.14789 22.4708 7.52954 22.1897 7.81078L19.2795 10.7209L13.2795 4.72093L16.1897 1.81078C16.471 1.52957 16.8525 1.37132 17.2502 1.37132Z"/></svg></button>` : ''}
       <h3 class="t3">${esc(p.title)}</h3>
       <div class="meta">${p.meta}</div>
       <div class="body">${esc(p.text)}</div>
@@ -616,6 +626,7 @@ sent(){ const p = S.posts.find(x=>x.id===S.editing) || S.posts[0]; return {tab:'
   <div class="redcard" style="margin-top:42px;padding:17px"><p>${esc(p.text)}<br><br>${esc(p.tip)}</p>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-act="del" data-id="${p.id}">Delete alert</button>${cta('Edit alert',`data-act="edit" data-id="${p.id}"`)}</div></div>
   <div style="display:flex;margin-top:36px"><span class="lab" style="border-bottom:1px solid #000">Sent to</span><span class="val mono" style="width:auto;font-family:var(--mono);font-size:15px">100 community members</span></div>
+  <div class="autoback mono" aria-live="polite"><span>Taking you back to the feed…</span><i><b></b></i></div>
   </div></div>`}; }
 ,
 /* ---------- Emergency SOS (Figma Week 12 / Alerting Authorities) ---------- */
@@ -839,7 +850,9 @@ function carInit(){
 
 /* ---------- navigation ---------- */
 const views = document.getElementById('views');
+let sentT;
 function render(name){
+  clearTimeout(sentT);
   if(name !== current) S.sosBar = false; /* the SOS bar only shows after tapping SOS on this screen */
   clearInterval(sosT);
   const r = V[name]();
@@ -857,6 +870,7 @@ function render(name){
   if(name === 'list') carInit();
   document.getElementById('status').classList.toggle('light', name==='o1'||name==='sosCount');
   sosHoldInit();
+  if(name === 'sent') sentT = setTimeout(() => { if(current === 'sent'){ stack = []; render('wfeed'); } }, 3000);
   if(name === 'sosCount') sosCountInit();
   document.getElementById('homebar').classList.toggle('light', name==='o1'||name==='sosCount');
   document.getElementById('mode').innerHTML = 'Mode: <b>' + (S.watchman ? 'Watchman' : S.pending ? 'Application under review' : 'Community member') + '</b>';
