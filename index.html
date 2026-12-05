@@ -344,6 +344,7 @@ const SHELTERS = [
 ];
 /* pin spots, in map coordinates (pin centres from the Figma frames) */
 const HOME_PINS = {trini:[257,92], bay:[337,676], canne:[43,687]};
+const WATCH_PINS = {trini:[232,292], bay:[328,512], canne:[88,498]}; /* shelters on the Watchman (Dayton) map */
 const LIST_PINS = {trini:[255,289], bay:[320,185], canne:[100,128], marrot:[355,64]};
 const KINDS = [['tornado','Tornado'],['flooding','Flooding'],['storm','Severe storm'],['fire','Fire'],['hurricane','Hurricane'],['winter','Winter storm'],['tsunami','Tsunami'],['volcano','Volcano activity'],['other','Other']];
 const TIPS = {tornado:'Take cover in an interior room away from windows.',flooding:'Move to higher ground and avoid flooded roads.',storm:'Stay indoors and away from windows.',fire:'Be ready to evacuate. Follow local orders.',hurricane:'Secure outdoor items and seek shelter.',winter:'Stay indoors and keep warm.',tsunami:'Move inland and to high ground now.',volcano:'Stay indoors and avoid ash.',other:'Stay alert and follow local guidance.'};
@@ -577,6 +578,7 @@ wprofile(){ return {tab:'me', html:`<div class="view"><div class="scroll pad" st
   </div></div></div>`}; },
 
 wmap(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="wmap"><img class="mimg" src="${A.watchMap}" alt="Map around Dayton, TX" draggable="false">
+  ${Object.entries(WATCH_PINS).map(([id,p])=>pin(id,p)).join('')}
   <div class="mk tl" data-x="150" data-y="380" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div></div>
   ${mapbtns()}
   ${S.sosBar ? sosBar() : `<button style="position:absolute;left:31px;top:calc(655px - var(--dy,0px));width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
