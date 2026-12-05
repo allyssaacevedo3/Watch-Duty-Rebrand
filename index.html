@@ -134,8 +134,8 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .pin.sel .pb{fill:var(--ink)}
 .pin.sel .pf{fill:#fff}
 .pin.sel svg{width:38px;height:38px}
-.mapbtn{position:absolute;width:36px;height:36px;display:block;z-index:3}
-.mapbtn svg{display:block}
+.mapbtn{position:absolute;width:44px;height:44px;display:block;z-index:3}
+.mapbtn svg{display:block;width:100%;height:100%}
 .redcard{background:var(--red);border:1px solid var(--ink);color:#fff;padding:17px}
 .redcard p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
 .redcard .min{position:absolute;right:10px;top:10px;width:24px;height:24px;display:grid;place-items:center}
@@ -266,7 +266,7 @@ html.app .island,html.app .status,html.app .homebar{display:none}
    gets the full screen back. Same fix as frappe-ui#1289. */
 @media (display-mode: standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
 /* Emergency SOS: send your location to 911 (Figma Week 12 / Alerting Authorities 1-7) */
-.mapbtn.sos{background:var(--red-deep);border-radius:6px;color:#fff;font:700 12px/36px var(--sans);text-align:center;letter-spacing:.2px}
+.mapbtn.sos{background:var(--red-deep);border-radius:7px;color:#fff;font:700 14px/44px var(--sans);text-align:center;letter-spacing:.2px}
 .sosbar{position:absolute;left:24px;top:calc(658px - var(--dy,0px));width:345px;height:72px;background:var(--red-deep);border:1px solid var(--ink);border-radius:8px;overflow:hidden;z-index:5;display:block;text-align:left;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .screen.em .sosbar{top:calc(611px - var(--dy,0px))}
 .sosbar .fp{position:absolute;left:0;top:0;bottom:0;width:0;background:#A40100}
@@ -375,9 +375,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const labeled = (label, inner) => `<div class="field"><span class="lab">${label}</span>${inner}</div>`;
 const cta = (txt, attrs) => `<button class="btn" ${attrs}>${txt} ${I.arrow}</button>`;
 const pin = (id, [x,y], sel) => `<button class="mk pin ${sel?'sel':''}" data-x="${x}" data-y="${y}" data-pin="${id}" aria-label="${SHELTERS.find(s=>s.id===id).name}">${I.pin}</button>`;
-const mapbtns = () => `<button class="mapbtn" style="left:329px;top:105px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
-  <button class="mapbtn" style="left:329px;top:152px" data-nop aria-label="Search">${F.search}</button>
-  <button class="mapbtn sos" style="left:329px;top:199px" data-act="sostoggle" aria-pressed="${!!S.sosBar}" aria-label="SOS: show the hold-to-send bar">SOS</button>`;
+const mapbtns = () => `<button class="mapbtn" style="left:321px;top:100px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
+  <button class="mapbtn" style="left:321px;top:154px" data-nop aria-label="Search">${F.search}</button>
+  <button class="mapbtn sos" style="left:321px;top:208px" data-act="sostoggle" aria-pressed="${!!S.sosBar}" aria-label="SOS: show the hold-to-send bar">SOS</button>`;
 
 function post(p){
   const avatar = p.img ? `<img class="av" src="${p.img}" alt="">` : `<span class="av txt">${p.initials}</span>`;
@@ -489,7 +489,7 @@ o5(){ return {html:`<div class="view tap hist" data-go="home" role="button" tabi
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
-  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:251px;width:326px;padding:25px 17px 17px;z-index:3">
+  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:266px;width:326px;padding:25px 17px 17px;z-index:3">
     <button class="min" data-act="alertmin" aria-label="Minimize the warning">${I.collapse}</button>
     <p style="font-size:28px;line-height:28px;letter-spacing:-.4px">Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
