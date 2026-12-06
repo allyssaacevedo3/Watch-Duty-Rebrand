@@ -134,8 +134,8 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .pin.sel .pb{fill:var(--ink)}
 .pin.sel .pf{fill:#fff}
 .pin.sel svg{width:38px;height:38px}
-.mapbtn{position:absolute;width:36px;height:36px;display:block;z-index:3}
-.mapbtn svg{display:block}
+.mapbtn{position:absolute;width:44px;height:44px;display:block;z-index:3}
+.mapbtn svg{display:block;width:100%;height:100%}
 .redcard{background:var(--red);border:1px solid var(--ink);color:#fff;padding:17px}
 .redcard p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
 .redcard .min{position:absolute;right:10px;top:10px;width:24px;height:24px;display:grid;place-items:center}
@@ -186,7 +186,17 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .av.txt{display:grid;place-items:center;background:var(--indigo5);color:var(--indigo);font:700 16px/22px var(--sans);letter-spacing:-.43px;border-color:var(--indigo)}
 .who b{display:block;font:700 20px/22px var(--sans);letter-spacing:-.43px}
 .who span{font:400 15px/18px var(--mono);color:var(--ink3)}
-.acard{border:1px solid #000;padding:17px;margin-top:12px;background:var(--blue)}
+.acard{border:1px solid #000;padding:17px;margin-top:12px;background:var(--blue);position:relative}
+/* your own alert: pencil (Figma Pencil_NC) opens the edit flow */
+.acard .pen{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;color:#fff;border-radius:8px}
+.acard .pen:hover{background:rgba(0,0,0,.12)}
+.acard.mine h3{padding-right:34px}
+/* after posting: the confirmation holds ~3 s, then returns to the feed */
+.autoback{margin-top:28px;display:flex;flex-direction:column;gap:8px;color:var(--ink3)}
+.autoback i{display:block;height:4px;background:var(--line);overflow:hidden}
+.autoback i b{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;animation:autoback 3s linear forwards}
+@keyframes autoback{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.autoback i b{animation:none}}
 .acard.gray{background:var(--ink4)}
 .acard.mine{background:var(--red);color:#fff}
 .acard.mine .meta{color:#fff}
@@ -250,7 +260,7 @@ html.app .device{border-radius:0;padding:0;box-shadow:none;background:#fff;width
 html.app .screen{border-radius:0}
 html.app .island,html.app .status,html.app .homebar{display:none}
 /* Emergency SOS: send your location to 911 (Figma Week 12 / Alerting Authorities 1-7) */
-.mapbtn.sos{background:var(--red-deep);border-radius:6px;color:#fff;font:700 12px/36px var(--sans);text-align:center;letter-spacing:.2px}
+.mapbtn.sos{background:var(--red-deep);border-radius:7px;color:#fff;font:700 14px/44px var(--sans);text-align:center;letter-spacing:.2px}
 .sosbar{position:absolute;left:24px;top:calc(658px - var(--dy,0px));width:345px;height:72px;background:var(--red-deep);border:1px solid var(--ink);border-radius:8px;overflow:hidden;z-index:5;display:block;text-align:left;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .screen.em .sosbar{top:calc(611px - var(--dy,0px))}
 .sosbar .fp{position:absolute;left:0;top:0;bottom:0;width:0;background:#A40100}
@@ -342,6 +352,7 @@ const SHELTERS = [
 ];
 /* pin spots, in map coordinates (pin centres from the Figma frames) */
 const HOME_PINS = {trini:[257,92], bay:[337,676], canne:[43,687]};
+const WATCH_PINS = {trini:[232,292], bay:[328,512], canne:[88,498]}; /* shelters on the Watchman (Dayton) map */
 const LIST_PINS = {trini:[255,289], bay:[320,185], canne:[100,128], marrot:[355,64]};
 const KINDS = [['tornado','Tornado'],['flooding','Flooding'],['storm','Severe storm'],['fire','Fire'],['hurricane','Hurricane'],['winter','Winter storm'],['tsunami','Tsunami'],['volcano','Volcano activity'],['other','Other']];
 const TIPS = {tornado:'Take cover in an interior room away from windows.',flooding:'Move to higher ground and avoid flooded roads.',storm:'Stay indoors and away from windows.',fire:'Be ready to evacuate. Follow local orders.',hurricane:'Secure outdoor items and seek shelter.',winter:'Stay indoors and keep warm.',tsunami:'Move inland and to high ground now.',volcano:'Stay indoors and avoid ash.',other:'Stay alert and follow local guidance.'};
@@ -362,9 +373,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const labeled = (label, inner) => `<div class="field"><span class="lab">${label}</span>${inner}</div>`;
 const cta = (txt, attrs) => `<button class="btn" ${attrs}>${txt} ${I.arrow}</button>`;
 const pin = (id, [x,y], sel) => `<button class="mk pin ${sel?'sel':''}" data-x="${x}" data-y="${y}" data-pin="${id}" aria-label="${SHELTERS.find(s=>s.id===id).name}">${I.pin}</button>`;
-const mapbtns = () => `<button class="mapbtn" style="left:329px;top:105px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
-  <button class="mapbtn" style="left:329px;top:152px" data-nop aria-label="Search">${F.search}</button>
-  <button class="mapbtn sos" style="left:329px;top:199px" data-act="sostoggle" aria-pressed="${!!S.sosBar}" aria-label="SOS: show the hold-to-send bar">SOS</button>`;
+const mapbtns = () => `<button class="mapbtn" style="left:321px;top:100px" data-act="recenter" aria-label="Recenter map">${F.nav}</button>
+  <button class="mapbtn" style="left:321px;top:154px" data-nop aria-label="Search">${F.search}</button>
+  <button class="mapbtn sos" style="left:321px;top:208px" data-act="sostoggle" aria-pressed="${!!S.sosBar}" aria-label="SOS: show the hold-to-send bar">SOS</button>`;
 
 function post(p){
   const avatar = p.img ? `<img class="av" src="${p.img}" alt="">` : `<span class="av txt">${p.initials}</span>`;
@@ -374,7 +385,7 @@ function post(p){
     + `<form class="cadd" data-cform="${p.id}"><div class="r"><span class="k" aria-hidden="true">K</span><input data-cdraft="${p.id}" value="${esc(S.draft[p.id]||'')}" placeholder="Add a comment" aria-label="Add a comment" enterkeyhint="send"></div><button class="btn" type="submit">Comment</button></form>` : '';
   return `<article style="margin-bottom:28px">
     <div class="who">${avatar}<div><b>${p.name}</b><span>${p.role}</span></div></div>
-    <div class="acard ${p.cls||''}">
+    <div class="acard ${p.cls||''}">${p.mine ? `<button class="pen" data-act="edit" data-id="${p.id}" aria-label="Edit alert"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M18.219 11.7815L9.32056 20.6789C9.11068 20.8887 8.84419 21.0315 8.55493 21.0901L3.7063 22.0588C3.46424 22.107 3.21397 22.0953 2.97778 22.0237C2.74154 21.952 2.5263 21.8223 2.35181 21.6477C2.17753 21.4731 2.04919 21.2578 1.97778 21.0217C1.90641 20.7855 1.89419 20.5351 1.94263 20.2932L2.91138 15.4455C2.96949 15.156 3.1119 14.8899 3.32056 14.6809L12.219 5.78148L18.219 11.7815ZM17.2502 1.37132C17.6479 1.37138 18.0296 1.52962 18.3108 1.81078L22.1897 5.68968C22.4708 5.97096 22.6292 6.35257 22.6292 6.75023C22.6291 7.14789 22.4708 7.52954 22.1897 7.81078L19.2795 10.7209L13.2795 4.72093L16.1897 1.81078C16.471 1.52957 16.8525 1.37132 17.2502 1.37132Z"/></svg></button>` : ''}
       <h3 class="t3">${esc(p.title)}</h3>
       <div class="meta">${p.meta}</div>
       <div class="body">${esc(p.text)}</div>
@@ -490,7 +501,7 @@ o5(){ return {html:`<div class="view tap hist" data-go="home" role="button" tabi
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
-  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:251px;width:326px;padding:25px 17px 17px;z-index:3">
+  ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:266px;width:326px;padding:25px 17px 17px;z-index:3">
     <button class="min" data-act="alertmin" aria-label="Minimize the warning">${I.collapse}</button>
     <p style="font-size:28px;line-height:28px;letter-spacing:-.4px">Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button></div>
@@ -589,6 +600,7 @@ wprofile(){ return {tab:'me', html:`<div class="view"><div class="scroll pad" st
   </div></div></div>`}; },
 
 wmap(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="wmap"><img class="mimg" src="${A.watchMap}" alt="Map around Dayton, TX" draggable="false">
+  ${Object.entries(WATCH_PINS).map(([id,p])=>pin(id,p)).join('')}
   <div class="mk tl" data-x="150" data-y="380" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div></div>
   ${mapbtns()}
   ${S.sosBar ? sosBar() : `<button style="position:absolute;left:31px;top:calc(655px - var(--dy,0px));width:331px;text-align:left;background:var(--yellow);border:1px solid #000;padding:13px;z-index:3" data-go="wfeed">
@@ -626,6 +638,7 @@ sent(){ const p = S.posts.find(x=>x.id===S.editing) || S.posts[0]; return {tab:'
   <div class="redcard" style="margin-top:42px;padding:17px"><p>${esc(p.text)}<br><br>${esc(p.tip)}</p>
     <div style="display:flex;gap:16px;margin-top:22px"><button class="btn dark" data-act="del" data-id="${p.id}">Delete alert</button>${cta('Edit alert',`data-act="edit" data-id="${p.id}"`)}</div></div>
   <div style="display:flex;margin-top:36px"><span class="lab" style="border-bottom:1px solid #000">Sent to</span><span class="val mono" style="width:auto;font-family:var(--mono);font-size:15px">100 community members</span></div>
+  <div class="autoback mono" aria-live="polite"><span>Taking you back to the feed…</span><i><b></b></i></div>
   </div></div>`}; }
 ,
 /* ---------- Emergency SOS (Figma Week 12 / Alerting Authorities) ---------- */
@@ -849,7 +862,9 @@ function carInit(){
 
 /* ---------- navigation ---------- */
 const views = document.getElementById('views');
+let sentT;
 function render(name){
+  clearTimeout(sentT);
   if(name !== current) S.sosBar = false; /* the SOS bar only shows after tapping SOS on this screen */
   clearInterval(sosT);
   const r = V[name]();
@@ -867,6 +882,7 @@ function render(name){
   if(name === 'list') carInit();
   document.getElementById('status').classList.toggle('light', !!SCREENS[name].red);
   sosHoldInit();
+  if(name === 'sent') sentT = setTimeout(() => { if(current === 'sent'){ stack = []; render('wfeed'); } }, 3000);
   if(name === 'sosCount') sosCountInit();
   document.getElementById('homebar').classList.toggle('light', !!SCREENS[name].red);
   document.getElementById('mode').innerHTML = 'Mode: <b>' + (S.watchman ? 'Watchman' : S.pending ? 'Application under review' : 'Community member') + '</b>';
