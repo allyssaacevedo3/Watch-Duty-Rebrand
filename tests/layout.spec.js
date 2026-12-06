@@ -10,7 +10,7 @@ const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const FIGMA = {
   tabBar: [760, 852],
   tabIcon: [777, 819],
-  homeCardTop: 251, // moved down from 217 to make room for the SOS button
+  homeCardTop: 266, // moved down from 217 to make room for the map buttons (SOS, then 44px buttons)
   carouselTop: 351,
   shelterSheetTop: 689,
   reminderTop: 713,
