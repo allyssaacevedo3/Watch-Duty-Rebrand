@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.tap:focus-visib
 #emodal .h span{position:absolute;left:0;right:0;top:14px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
 #emodal .wbody{position:absolute;left:37px;top:69px;width:292px}
 #emodal p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
+#emodal .wbtns{display:flex;gap:16px;margin-top:22px;justify-content:center}
 .wtime{margin-top:28px;font:400 15px/18px var(--mono);letter-spacing:-.08px}
 #emshade{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:18;opacity:0;pointer-events:none;transition:opacity .3s}
 #emshade.on{opacity:1;pointer-events:auto}
@@ -124,9 +125,13 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .map.grabbing{cursor:grabbing}
 .map .mimg{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;will-change:transform;-webkit-user-drag:none;pointer-events:none}
 .map .mk{position:absolute;transform:translate(-50%,-50%);z-index:1}
+/* layers drawn in map coordinates (e.g. warning zones) move and zoom with the map image */
+.map .mlayer{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;overflow:visible;pointer-events:none}
+.map .zone{fill:#ABABAB;fill-opacity:.4;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer}
 .map .mk.tl{transform:none}
 .map.anim .mimg{transition:transform .28s ease}
 .map.anim .mk{transition:left .28s ease,top .28s ease}
+.map.anim .mlayer{transition:transform .28s ease}
 .pin{width:30px;height:30px;display:grid;place-items:center}
 .pin svg{width:30px;height:30px;display:block;transition:width .15s,height .15s}
 .pin .pb{fill:#fff;stroke:var(--ink);stroke-width:3}
@@ -304,7 +309,7 @@ html.app .island,html.app .status,html.app .homebar{display:none}
         <div id="views"></div>
         <div id="emshade"></div>
         <section id="emodal" aria-label="Weather warning" hidden><button class="h" aria-expanded="false" aria-controls="emodal"><i></i><span>Weather Warning</span></button>
-          <div class="wbody"><p>Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div></div></section>
+          <div class="wbody"><p>Severe hurricane warning. Seek shelter immediately.</p><div class="wtime">Start<br>Monday, October 26 10:00AM<br><br>End<br>Thursday, October 29 11:00AM</div><div class="wbtns" id="embtns"></div></div></section>
         <nav id="tabbar" aria-label="Tabs" hidden></nav>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <div class="homebar" id="homebar"></div>
@@ -351,6 +356,12 @@ const SHELTERS = [
   {id:'marrot',name:'Marrot Shelter',addr:'584 Lightway Ave',mi:'2.8',chips:['Pet friendly'],amen:['Pet friendly','Cots'],full:90,open:10}
 ];
 /* pin spots, in map coordinates (pin centres from the Figma frames) */
+/* Warning zone on the home map (Figma "Seeking Shelter Flow 7", node 9643:4132), in map coordinates. */
+const ZONES = { home: [{ id:'hurricane', label:'Severe hurricane warning zone', d:'M -24 138 L 57 385 L 215.5 356 L 259.5 443.5 L 121.5 514.5 L 180 647.5 L 280 633.5 L 330.5 750 L 434.5 731 L 434.5 101 Z' }] };
+const zones = key => `<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="false">${(ZONES[key]||[]).map(z => `<path class="zone" d="${z.d}" data-zone="${z.id}" data-act="zone" role="button" tabindex="0" aria-label="${z.label}: show details"/>`).join('')}</svg>`;
+/* Your location (same marker as the Watchman map), in map coordinates. */
+const YOU = { home:[150,380] };
+const you = key => YOU[key] ? `<div class="mk tl melocation" data-x="${YOU[key][0]}" data-y="${YOU[key][1]}" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div>` : '';
 const HOME_PINS = {trini:[257,92], bay:[337,676], canne:[43,687]};
 const WATCH_PINS = {trini:[232,292], bay:[328,512], canne:[88,498]}; /* shelters on the Watchman (Dayton) map */
 const LIST_PINS = {trini:[255,289], bay:[320,185], canne:[100,128], marrot:[355,64]};
@@ -499,6 +510,7 @@ o5(){ return {html:`<div class="view tap hist" data-go="home" role="button" tabi
   <div class="hcard" style="top:calc(722px - var(--dy,0px))">Disaster history in your area</div></div>`}; },
 
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
+  ${zones('home')}${you('home')}
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
   ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:266px;width:326px;padding:25px 17px 17px;z-index:3">
@@ -751,6 +763,8 @@ function sosCountInit(){
 function sosSend(){ clearInterval(sosT); S.sos = true; S.sosAt = clock(); const d = new Date(Date.now()+60000); S.sosAck = d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); stack = []; render('sosSent'); toast('Location sent to Charleston County 911.'); }
 
 /* ---------- emergency reminder ---------- */
+/* the swipe-up reminder carries the same buttons as the warning popup on the map */
+document.getElementById('embtns').innerHTML = `<button class="btn dark" data-nop>More info ${I.arrow}</button><button class="btn dark" data-go="list">Find shelters ${I.arrow}</button>`;
 const emodal = document.getElementById('emodal'), emshade = document.getElementById('emshade'), emh = emodal.querySelector('.h');
 function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.toggle('on', open); emh.setAttribute('aria-expanded', open); emodal.style.bottom = ''; }
 function paintEm(name, tab){
@@ -796,10 +810,10 @@ function paintTabs(tab){
 const scr = document.getElementById('screen');
 const W = FRAME_W, H = FRAME_H, MAXZ = 4;
 function mapInit(root){
-  const key = root.dataset.map, img = root.querySelector('.mimg'), mks = [...root.querySelectorAll('.mk')];
+  const key = root.dataset.map, img = root.querySelector('.mimg'), mks = [...root.querySelectorAll('.mk')], layers = [...root.querySelectorAll('.mlayer')];
   const v = S.mapv[key] || (S.mapv[key] = {s:1, x:0, y:0});
   const clamp = () => { v.s = Math.min(MAXZ, Math.max(1, v.s)); v.x = Math.min(0, Math.max(W - W*v.s, v.x)); v.y = Math.min(0, Math.max(H - H*v.s, v.y)); };
-  const apply = () => { img.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.s})`; for(const m of mks){ m.style.left = (m.dataset.x*v.s + v.x)+'px'; m.style.top = (m.dataset.y*v.s + v.y)+'px'; } };
+  const apply = () => { img.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.s})`; for(const l of layers) l.style.transform = img.style.transform; for(const m of mks){ m.style.left = (m.dataset.x*v.s + v.x)+'px'; m.style.top = (m.dataset.y*v.s + v.y)+'px'; } };
   const animate = fn => { root.classList.add('anim'); fn(); clamp(); apply(); clearTimeout(root._t); root._t = setTimeout(()=>root.classList.remove('anim'), 300); };
   const zoomAt = (px, py, ns) => { const cx = (px - v.x)/v.s, cy = (py - v.y)/v.s; v.s = Math.min(MAXZ, Math.max(1, ns)); v.x = px - cx*v.s; v.y = py - cy*v.s; };
   const local = e => { const r = scr.getBoundingClientRect(), k = r.width / W; return [(e.clientX - r.left)/k, (e.clientY - r.top)/k]; };
@@ -915,6 +929,7 @@ scr.addEventListener('click', e => {
   switch(b.dataset.act){
     case 'recenter': { const m = views.querySelector('.map'); if(m) m._recenter(); return; }
     case 'alertmin': S.alertMin = true; return refresh();
+    case 'zone': if(current === 'home'){ S.alertMin = false; return refresh(); } return;
     case 'sheet': S.sheet = !S.sheet; return refresh();
     case 'like': S.likes[id] = !S.likes[id]; if(S.likes[id]) S.dislikes[id]=false; return refresh();
     case 'dislike': S.dislikes[id] = !S.dislikes[id]; if(S.dislikes[id]) S.likes[id]=false; return refresh();
@@ -956,6 +971,7 @@ scr.addEventListener('submit', e => { e.preventDefault(); if(e.target.id==='logi
 });
 scr.addEventListener('keydown', e => {
   if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('tap')){ e.preventDefault(); e.target.click(); }
+  else if((e.key==='Enter'||e.key===' ') && e.target.classList.contains('zone')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles:true})); }
 });
 document.querySelector('.jump').addEventListener('click', e => {
   const b = e.target.closest('[data-jump]'); if(!b) return; const j = b.dataset.jump;

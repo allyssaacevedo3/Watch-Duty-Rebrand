@@ -106,3 +106,20 @@ test('every screen opens without errors and every image loads', async ({ browser
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test('home map: warning zone, your location, and the reminder carries the popup buttons', async ({ browser }) => {
+  const { ctx, page, errors } = await homeScreenApp(browser, 852);
+  await page.evaluate(() => { S.alertMin = true; render('home'); });
+  // Zone outline from Figma "Seeking Shelter Flow 7" (node 9643:4132): its box is x -24..434.5, y 101..750.
+  const zone = await page.evaluate(() => { const r = document.querySelector('.zone').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+  expect(zone).toEqual([-24, 101, 435, 750]);
+  await expect(page.locator('.map .melocation')).toHaveText('Your location');
+  expect(await page.locator('.map .melocation').evaluate(el => Math.round(el.getBoundingClientRect().width))).toBeGreaterThan(100);
+  // The swipe-up reminder has the same two buttons as the popup.
+  await expect(page.locator('#embtns button')).toHaveText([/More info/, /Find shelters/]);
+  // Tapping the zone brings the warning popup back.
+  await page.locator('.zone').dispatchEvent('click');
+  expect(await page.evaluate(() => S.alertMin)).toBe(false);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
