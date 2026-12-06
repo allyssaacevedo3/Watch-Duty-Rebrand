@@ -22,7 +22,7 @@ const SOS_SCREENS = ['sosSent', 'sosStatus', 'sosDone'];
 
 // Pretend to be an iPhone 16 home-screen app. `windowH` is the height iOS gives the page:
 // 852 with the see-through status bar, 793 (852 minus the 59pt status bar) with the solid one.
-async function homeScreenApp(browser, windowH) {
+async function homeScreenApp(browser, windowH, query = '?nomap') {
   const ctx = await browser.newContext({ viewport: { width: 393, height: windowH }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', { get: () => true });
@@ -33,7 +33,7 @@ async function homeScreenApp(browser, windowH) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(URL);
+  await page.goto(URL + query);
   await page.waitForLoadState('load');
   return { ctx, page, errors };
 }
@@ -120,6 +120,34 @@ test('home map: warning zone, your location, and the reminder carries the popup 
   // Tapping the zone brings the warning popup back.
   await page.locator('.zone').dispatchEvent('click');
   expect(await page.evaluate(() => S.alertMin)).toBe(false);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('real map: opens with pins, zone and your location where Figma has them, and drags', async ({ browser }) => {
+  // ?mapstyle=test swaps the online tiles for a plain background, so this runs offline.
+  const { ctx, page, errors } = await homeScreenApp(browser, 852, '?mapstyle=test');
+  await page.evaluate(() => { S.alertMin = true; render('home'); });
+  await page.waitForFunction(() => MAPS.home && MAPS.home.ready);
+  await page.waitForTimeout(200);
+  expect(await page.locator('.map.real canvas').count()).toBe(1);
+  // Shelter pins open at their Figma positions (HOME_PINS), within a point.
+  const pins = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.map [data-pin]')].map(p => {
+    const r = p.getBoundingClientRect(); return [p.dataset.pin, [Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)]];
+  })));
+  for (const [id, [x, y]] of Object.entries({ trini:[257,92], bay:[337,676], canne:[43,687] })) {
+    expect(Math.abs(pins[id][0] - x), id).toBeLessThanOrEqual(1);
+    expect(Math.abs(pins[id][1] - y), id).toBeLessThanOrEqual(1);
+  }
+  const you = await page.locator('.melocation').evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
+  expect(you).toEqual([150, 380]);
+  expect(await page.evaluate(() => !!MAPS.home.map.getLayer('zone-fill'))).toBe(true);
+  // Dragging moves the map and the pins with it.
+  await page.mouse.move(200, 500); await page.mouse.down(); await page.mouse.move(150, 420, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+  const after = await page.locator('[data-pin="bay"]').evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)]; });
+  expect(after[0]).toBeLessThan(300);
+  expect(after[1]).toBeLessThan(620);
   expect(errors).toEqual([]);
   await ctx.close();
 });

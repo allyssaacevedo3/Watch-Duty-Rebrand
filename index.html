@@ -129,6 +129,11 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .map .mlayer{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;overflow:visible;pointer-events:none}
 .map .zone{fill:#ABABAB;fill-opacity:.4;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer}
 .map .mk.tl{transform:none}
+/* real map (MapLibre): fills the map area; the Figma image stays underneath until the tiles load */
+.map .rmap{position:absolute;inset:0;background:#F2E8E7}
+.map.real > .mimg, .map.real > .mlayer{visibility:hidden}
+.map .maplibregl-ctrl-top-left{top:52px}
+.map .maplibregl-ctrl-attrib{font:400 10px/14px var(--sans)}
 .map.anim .mimg{transition:transform .28s ease}
 .map.anim .mk{transition:left .28s ease,top .28s ease}
 .map.anim .mlayer{transition:transform .28s ease}
@@ -334,6 +339,8 @@ html.app .island,html.app .status,html.app .homebar{display:none}
   </aside>
 </div>
 
+<link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+<script src="vendor/maplibre-gl/maplibre-gl.js"></script>
 <script>
 /* Images live in assets/ (shared with the component gallery). */
 /* Figma frame (iPhone 16), in points. Every position in this file is measured in this frame. */
@@ -809,7 +816,116 @@ function paintTabs(tab){
 /* ---------- interactive maps ---------- */
 const scr = document.getElementById('screen');
 const W = FRAME_W, H = FRAME_H, MAXZ = 4;
+/* ---------- real map (MapLibre + OpenFreeMap tiles, styled like the Figma map) ----------
+   The Figma maps are screenshots of Charleston, SC. GEO pins the home screenshot to the real
+   world: image point (ax, ay) is at (lat, lng), and at map zoom 15 one image point is one
+   screen point. Everything placed on the screenshots (pins, zone, your location) is converted
+   with toLL(), so the map opens with things where Figma has them, then pans and zooms freely.
+   Swap MAP_STYLE for a Mapbox Studio style later; the rest stays the same. */
+const GEO = { ax:300, ay:335, lat:32.7985, lng:-79.9565, zoom:15 };   // Hampton Park oval
+const toLL = (x, y) => {
+  const W0 = 512 * 2 ** GEO.zoom, R = Math.PI / 180;
+  const mx = (GEO.lng + 180) / 360 * W0, my = (1 - Math.log(Math.tan(Math.PI/4 + GEO.lat*R/2)) / Math.PI) / 2 * W0;
+  const px = mx + (x - GEO.ax), py = my + (y - GEO.ay);
+  return [px / W0 * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * py / W0))) / R];
+};
+const SHELTER_LL = { trini:toLL(257,92), bay:toLL(337,676), canne:toLL(43,687), marrot:toLL(372,560) };
+const REAL = { home:'home', list:'list', sos:'home' };   // which map screens use the real map
+const FONT = ['Noto Sans Regular'], FONTB = ['Noto Sans Bold'];
+const MAP_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test'
+  ? { version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#F2E8E7'}}] }
+  : { version:8, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      sources:{ omt:{ type:'vector', url:'https://tiles.openfreemap.org/planet', attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
+      layers:[
+        {id:'bg', type:'background', paint:{'background-color':'#F2E8E7'}},
+        {id:'landuse', type:'fill', source:'omt', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['school','college','university','stadium','pitch','hospital']]], paint:{'fill-color':'#F2DCD8'}},
+        {id:'park', type:'fill', source:'omt', 'source-layer':'park', paint:{'fill-color':'#F0C8C0'}},
+        {id:'green', type:'fill', source:'omt', 'source-layer':'landcover', filter:['in',['get','class'],['literal',['grass','wood','wetland']]], paint:{'fill-color':'#EECBC3','fill-opacity':.8}},
+        {id:'water', type:'fill', source:'omt', 'source-layer':'water', paint:{'fill-color':'#E8C0B8'}},
+        {id:'waterway', type:'line', source:'omt', 'source-layer':'waterway', paint:{'line-color':'#E8C0B8','line-width':1.2}},
+        {id:'building', type:'fill', source:'omt', 'source-layer':'building', minzoom:14, paint:{'fill-color':'#EAD9D7','fill-outline-color':'#DCC6C3'}},
+        {id:'road-case', type:'line', source:'omt', 'source-layer':'transportation', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor','service']]],
+          layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#C8ABA8','line-width':['interpolate',['exponential',1.5],['zoom'],12,1,15,['match',['get','class'],['motorway','trunk','primary'],9,['secondary','tertiary'],7,'service',3,5.5],18,['match',['get','class'],['motorway','trunk','primary'],30,['secondary','tertiary'],24,'service',10,18]]}},
+        {id:'road', type:'line', source:'omt', 'source-layer':'transportation', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor','service']]],
+          layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#F7EFEE','#F5EDEC'],'line-width':['interpolate',['exponential',1.5],['zoom'],12,.5,15,['match',['get','class'],['motorway','trunk','primary'],7,['secondary','tertiary'],5,'service',1.8,3.8],18,['match',['get','class'],['motorway','trunk','primary'],26,['secondary','tertiary'],20,'service',8,15]]}},
+        {id:'rail', type:'line', source:'omt', 'source-layer':'transportation', filter:['==',['get','class'],'rail'], paint:{'line-color':'#D3BDBA','line-width':1,'line-dasharray':[3,2]}},
+        {id:'road-label', type:'symbol', source:'omt', 'source-layer':'transportation_name', minzoom:14,
+          layout:{'symbol-placement':'line','text-field':['upcase',['coalesce',['get','name:en'],['get','name']]],'text-font':FONTB,'text-size':11,'text-letter-spacing':.08},
+          paint:{'text-color':'#8C7B7A','text-halo-color':'#F5EDEC','text-halo-width':1.5}},
+        {id:'poi-label', type:'symbol', source:'omt', 'source-layer':'poi', minzoom:14, filter:['in',['get','class'],['literal',['park','stadium','college','school','museum','attraction']]],
+          layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':FONT,'text-size':13,'text-max-width':8},
+          paint:{'text-color':'#C9786B','text-halo-color':'#F7EFEE','text-halo-width':1.5}},
+        {id:'place-label', type:'symbol', source:'omt', 'source-layer':'place', filter:['in',['get','class'],['literal',['suburb','neighbourhood','quarter']]],
+          layout:{'text-field':['upcase',['coalesce',['get','name:en'],['get','name']]],'text-font':FONTB,'text-size':14,'text-letter-spacing':.1,'text-max-width':8},
+          paint:{'text-color':'#8F8584','text-halo-color':'#F5EDEC','text-halo-width':1.5}},
+      ] };
+const zoneGeo = key => ({ type:'FeatureCollection', features:(ZONES.home||[]).map(z => {
+  const pts = z.d.match(/-?\d+(\.\d+)?/g).map(Number), ring = [];
+  for(let i = 0; i < pts.length; i += 2) ring.push(toLL(pts[i], pts[i+1]));
+  ring.push(ring[0]);
+  return { type:'Feature', properties:{id:z.id}, geometry:{type:'Polygon', coordinates:[ring]} };
+}) });
+let realFailed = false; const MAPS = {};
+const canReal = () => !realFailed && window.maplibregl && !new URLSearchParams(location.search).has('nomap')
+  && (() => { try { return !!document.createElement('canvas').getContext('webgl2') || !!document.createElement('canvas').getContext('webgl'); } catch(_) { return false; } })();
+function defaultView(key, map){
+  const h = map.getContainer().clientHeight || FRAME_H;
+  if(REAL[key] === 'list'){
+    const b = new maplibregl.LngLatBounds(); Object.values(SHELTER_LL).forEach(ll => b.extend(ll)); b.extend(toLL(YOU.home[0] + 16, YOU.home[1] + 20));
+    return map.cameraForBounds(b, { padding:{ top:150, bottom: Math.max(40, h - 335), left:50, right:70 } });
+  }
+  return { center: toLL(FRAME_W/2, h/2), zoom: GEO.zoom, bearing:0, pitch:0 };
+}
+function realMapInit(root){
+  const key = root.dataset.map;
+  let M = MAPS[key];
+  if(!M){
+    const el = document.createElement('div'); el.className = 'rmap';
+    root.appendChild(el);
+    const map = new maplibregl.Map({ container:el, style:MAP_STYLE, attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
+      center: toLL(FRAME_W/2, FRAME_H/2), zoom: GEO.zoom, minZoom: 11, maxZoom: 19, fadeDuration: 0 });
+    map.touchZoomRotate.disableRotation();
+    map.addControl(new maplibregl.AttributionControl({ compact:true }), 'top-left');
+    M = MAPS[key] = { el, map, markers:[], ready:false, tiles:false };
+    map.on('data', e => { if(e.dataType === 'source' && e.sourceId === 'omt' && e.tile) M.tiles = true; });
+    map.on('load', () => {
+      M.ready = true;
+      map.addSource('zones', { type:'geojson', data: zoneGeo(key) });
+      map.addLayer({ id:'zone-fill', type:'fill', source:'zones', paint:{ 'fill-color':'#ABABAB', 'fill-opacity':.4 } });
+      map.addLayer({ id:'zone-line', type:'line', source:'zones', paint:{ 'line-color':'#000', 'line-width':1 } });
+      map.on('click', 'zone-fill', () => { if(current === 'home'){ S.alertMin = false; refresh(); } });
+      map.on('mouseenter', 'zone-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', 'zone-fill', () => { map.getCanvas().style.cursor = ''; });
+      if(!S.mapv[key]) map.jumpTo(defaultView(key, map));
+    });
+    map.on('movestart', e => { if(e.originalEvent) M.root.dataset.moved = '1'; });
+    map.on('moveend', () => { if(M.ready) S.mapv[key] = { c: map.getCenter().toArray(), z: map.getZoom() }; });
+    /* No tiles after 8 s (offline, blocked): fall back to the Figma image map for this session. */
+    if(new URLSearchParams(location.search).get('mapstyle') !== 'test')
+      setTimeout(() => { if(!M.tiles){ realFailed = true; map.remove(); el.remove(); delete MAPS[key]; if(views.contains(M.root)) refresh(); } }, 12000);
+  } else {
+    root.appendChild(M.el);
+  }
+  M.root = root;
+  const map = M.map;
+  root.classList.add('real');
+  map.resize();
+  if(S.mapv[key]) map.jumpTo({ center: S.mapv[key].c, zoom: S.mapv[key].z });
+  else if(M.ready) map.jumpTo(defaultView(key, map));
+  /* markers: the screen's own pins and labels, placed by latitude/longitude */
+  M.markers.forEach(m => m.remove()); M.markers = [];
+  root.querySelectorAll(':scope > .mk').forEach(mk => {
+    /* the list map's own 'you are here' dot goes where the home map's Your location label points (its dot is 16, 20 in) */
+    const ll = mk.dataset.pin ? SHELTER_LL[mk.dataset.pin] : mk.classList.contains('you') ? toLL(YOU.home[0] + 16, YOU.home[1] + 20) : toLL(+mk.dataset.x, +mk.dataset.y);
+    mk.style.left = mk.style.top = '';
+    M.markers.push(new maplibregl.Marker({ element: mk, anchor: mk.classList.contains('tl') ? 'top-left' : 'center' }).setLngLat(ll).addTo(map));
+  });
+  root._recenter = () => map.easeTo({ ...defaultView(key, map), duration: 400 });
+  root._focus = (x, y, id) => { const ll = id ? SHELTER_LL[id] : toLL(x, y); map.easeTo({ center: ll, offset: [0, 230 - map.getContainer().clientHeight/2], duration: 350 }); };
+}
+
 function mapInit(root){
+  if(REAL[root.dataset.map] && canReal()) return realMapInit(root);
   const key = root.dataset.map, img = root.querySelector('.mimg'), mks = [...root.querySelectorAll('.mk')], layers = [...root.querySelectorAll('.mlayer')];
   const v = S.mapv[key] || (S.mapv[key] = {s:1, x:0, y:0});
   const clamp = () => { v.s = Math.min(MAXZ, Math.max(1, v.s)); v.x = Math.min(0, Math.max(W - W*v.s, v.x)); v.y = Math.min(0, Math.max(H - H*v.s, v.y)); };
@@ -870,7 +986,7 @@ function carInit(){
     if(s.id === S.shelter) return;
     S.shelter = s.id;
     views.querySelectorAll('.pin').forEach(p => p.classList.toggle('sel', p.dataset.pin === s.id));
-    const m = views.querySelector('.map'); if(m && m._focus) m._focus(...LIST_PINS[s.id]);
+    const m = views.querySelector('.map'); if(m && m._focus) m._focus(...LIST_PINS[s.id], s.id);
   }, {passive:true});
 }
 
