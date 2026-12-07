@@ -129,11 +129,11 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .map .mlayer{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;overflow:visible;pointer-events:none}
 .map .zone{fill:#ABABAB;fill-opacity:.4;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer}
 .map .mk.tl{transform:none}
-/* real map (MapLibre): fills the map area; the Figma image stays underneath until the tiles load */
+/* real map (Mapbox): fills the map area; the Figma image stays underneath until the tiles load */
 .map .rmap{position:absolute;inset:0;background:#F2E8E7}
 .map.real > .mimg, .map.real > .mlayer{visibility:hidden}
-.map .maplibregl-ctrl-top-left{top:52px}
-.map .maplibregl-ctrl-attrib{font:400 10px/14px var(--sans)}
+.map .mapboxgl-ctrl-top-left{top:52px}
+.map .mapboxgl-ctrl-attrib{font:400 10px/14px var(--sans)}
 .map.anim .mimg{transition:transform .28s ease}
 .map.anim .mk{transition:left .28s ease,top .28s ease}
 .map.anim .mlayer{transition:transform .28s ease}
@@ -339,8 +339,8 @@ html.app .island,html.app .status,html.app .homebar{display:none}
   </aside>
 </div>
 
-<link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
-<script src="vendor/maplibre-gl/maplibre-gl.js"></script>
+<link rel="stylesheet" href="vendor/mapbox-gl/mapbox-gl.css">
+<script src="vendor/mapbox-gl/mapbox-gl.js"></script>
 <script>
 /* Images live in assets/ (shared with the component gallery). */
 /* Figma frame (iPhone 16), in points. Every position in this file is measured in this frame. */
@@ -816,12 +816,15 @@ function paintTabs(tab){
 /* ---------- interactive maps ---------- */
 const scr = document.getElementById('screen');
 const W = FRAME_W, H = FRAME_H, MAXZ = 4;
-/* ---------- real map (MapLibre + OpenFreeMap tiles, styled like the Figma map) ----------
+/* ---------- real map (Mapbox GL JS + Mapbox Streets tiles, styled like the Figma map) ----------
    The Figma maps are screenshots of Charleston, SC. GEO pins the home screenshot to the real
    world: image point (ax, ay) is at (lat, lng), and at map zoom 15 one image point is one
    screen point. Everything placed on the screenshots (pins, zone, your location) is converted
    with toLL(), so the map opens with things where Figma has them, then pans and zooms freely.
-   Swap MAP_STYLE for a Mapbox Studio style later; the rest stays the same. */
+   MAPBOX_TOKEN is Allyssa's public (pk.) token. To use a Mapbox Studio style instead, set
+   MAP_STYLE to its mapbox://styles/... URL; the zone layers are added on top either way. */
+const MAPBOX_TOKEN = 'pk.eyJ1IjoiYWxseXNzYWFjZXZlZG8iLCJhIjoiY213MmppOWNhMDAxbzJ4cHp6ZG56ZXpzdyJ9.hRU4zr5KbvxfPmZNKrSYJg';
+if(window.mapboxgl) mapboxgl.accessToken = MAPBOX_TOKEN;
 const GEO = { ax:300, ay:335, lat:32.7985, lng:-79.9565, zoom:15 };   // Hampton Park oval
 const toLL = (x, y) => {
   const W0 = 512 * 2 ** GEO.zoom, R = Math.PI / 180;
@@ -831,32 +834,34 @@ const toLL = (x, y) => {
 };
 const SHELTER_LL = { trini:toLL(257,92), bay:toLL(337,676), canne:toLL(43,687), marrot:toLL(372,560) };
 const REAL = { home:'home', list:'list', sos:'home' };   // which map screens use the real map
-const FONT = ['Noto Sans Regular'], FONTB = ['Noto Sans Bold'];
+const FONT = ['Open Sans Regular','Arial Unicode MS Regular'], FONTB = ['Open Sans Bold','Arial Unicode MS Bold'];
+/* Layers read the Mapbox Streets v8 tiles (source-layer and class names follow that schema). */
 const MAP_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test'
   ? { version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#F2E8E7'}}] }
-  : { version:8, glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
-      sources:{ omt:{ type:'vector', url:'https://tiles.openfreemap.org/planet', attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
+  : { version:8, glyphs:'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+      sources:{ mb:{ type:'vector', url:'mapbox://mapbox.mapbox-streets-v8' } },
       layers:[
         {id:'bg', type:'background', paint:{'background-color':'#F2E8E7'}},
-        {id:'landuse', type:'fill', source:'omt', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['school','college','university','stadium','pitch','hospital']]], paint:{'fill-color':'#F2DCD8'}},
-        {id:'park', type:'fill', source:'omt', 'source-layer':'park', paint:{'fill-color':'#F0C8C0'}},
-        {id:'green', type:'fill', source:'omt', 'source-layer':'landcover', filter:['in',['get','class'],['literal',['grass','wood','wetland']]], paint:{'fill-color':'#EECBC3','fill-opacity':.8}},
-        {id:'water', type:'fill', source:'omt', 'source-layer':'water', paint:{'fill-color':'#E8C0B8'}},
-        {id:'waterway', type:'line', source:'omt', 'source-layer':'waterway', paint:{'line-color':'#E8C0B8','line-width':1.2}},
-        {id:'building', type:'fill', source:'omt', 'source-layer':'building', minzoom:14, paint:{'fill-color':'#EAD9D7','fill-outline-color':'#DCC6C3'}},
-        {id:'road-case', type:'line', source:'omt', 'source-layer':'transportation', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor','service']]],
+        {id:'landuse', type:'fill', source:'mb', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['school','hospital','pitch']]], paint:{'fill-color':'#F2DCD8'}},
+        {id:'park', type:'fill', source:'mb', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['park','cemetery']]], paint:{'fill-color':'#F0C8C0'}},
+        {id:'green', type:'fill', source:'mb', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['grass','wood','scrub']]], paint:{'fill-color':'#EECBC3','fill-opacity':.8}},
+        {id:'wetland', type:'fill', source:'mb', 'source-layer':'landuse_overlay', paint:{'fill-color':'#EECBC3','fill-opacity':.8}},
+        {id:'water', type:'fill', source:'mb', 'source-layer':'water', paint:{'fill-color':'#E8C0B8'}},
+        {id:'waterway', type:'line', source:'mb', 'source-layer':'waterway', paint:{'line-color':'#E8C0B8','line-width':1.2}},
+        {id:'building', type:'fill', source:'mb', 'source-layer':'building', minzoom:14, paint:{'fill-color':'#EAD9D7','fill-outline-color':'#DCC6C3'}},
+        {id:'road-case', type:'line', source:'mb', 'source-layer':'road', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','street','street_limited','service']]],
           layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#C8ABA8','line-width':['interpolate',['exponential',1.5],['zoom'],12,1,15,['match',['get','class'],['motorway','trunk','primary'],9,['secondary','tertiary'],7,'service',3,5.5],18,['match',['get','class'],['motorway','trunk','primary'],30,['secondary','tertiary'],24,'service',10,18]]}},
-        {id:'road', type:'line', source:'omt', 'source-layer':'transportation', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor','service']]],
+        {id:'road', type:'line', source:'mb', 'source-layer':'road', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','street','street_limited','service']]],
           layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#F7EFEE','#F5EDEC'],'line-width':['interpolate',['exponential',1.5],['zoom'],12,.5,15,['match',['get','class'],['motorway','trunk','primary'],7,['secondary','tertiary'],5,'service',1.8,3.8],18,['match',['get','class'],['motorway','trunk','primary'],26,['secondary','tertiary'],20,'service',8,15]]}},
-        {id:'rail', type:'line', source:'omt', 'source-layer':'transportation', filter:['==',['get','class'],'rail'], paint:{'line-color':'#D3BDBA','line-width':1,'line-dasharray':[3,2]}},
-        {id:'road-label', type:'symbol', source:'omt', 'source-layer':'transportation_name', minzoom:14,
-          layout:{'symbol-placement':'line','text-field':['upcase',['coalesce',['get','name:en'],['get','name']]],'text-font':FONTB,'text-size':11,'text-letter-spacing':.08},
+        {id:'rail', type:'line', source:'mb', 'source-layer':'road', filter:['in',['get','class'],['literal',['major_rail','minor_rail']]], paint:{'line-color':'#D3BDBA','line-width':1,'line-dasharray':[3,2]}},
+        {id:'road-label', type:'symbol', source:'mb', 'source-layer':'road', minzoom:14, filter:['all',['has','name'],['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','street','street_limited','service']]]],
+          layout:{'symbol-placement':'line','text-field':['upcase',['coalesce',['get','name_en'],['get','name']]],'text-font':FONTB,'text-size':11,'text-letter-spacing':.08},
           paint:{'text-color':'#8C7B7A','text-halo-color':'#F5EDEC','text-halo-width':1.5}},
-        {id:'poi-label', type:'symbol', source:'omt', 'source-layer':'poi', minzoom:14, filter:['in',['get','class'],['literal',['park','stadium','college','school','museum','attraction']]],
-          layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':FONT,'text-size':13,'text-max-width':8},
+        {id:'poi-label', type:'symbol', source:'mb', 'source-layer':'poi_label', minzoom:14, filter:['in',['get','class'],['literal',['park_like','education','sport_and_leisure','historic']]],
+          layout:{'text-field':['coalesce',['get','name_en'],['get','name']],'text-font':FONT,'text-size':13,'text-max-width':8},
           paint:{'text-color':'#C9786B','text-halo-color':'#F7EFEE','text-halo-width':1.5}},
-        {id:'place-label', type:'symbol', source:'omt', 'source-layer':'place', filter:['in',['get','class'],['literal',['suburb','neighbourhood','quarter']]],
-          layout:{'text-field':['upcase',['coalesce',['get','name:en'],['get','name']]],'text-font':FONTB,'text-size':14,'text-letter-spacing':.1,'text-max-width':8},
+        {id:'place-label', type:'symbol', source:'mb', 'source-layer':'place_label', filter:['in',['get','type'],['literal',['suburb','neighbourhood','quarter']]],
+          layout:{'text-field':['upcase',['coalesce',['get','name_en'],['get','name']]],'text-font':FONTB,'text-size':14,'text-letter-spacing':.1,'text-max-width':8},
           paint:{'text-color':'#8F8584','text-halo-color':'#F5EDEC','text-halo-width':1.5}},
       ] };
 const zoneGeo = key => ({ type:'FeatureCollection', features:(ZONES.home||[]).map(z => {
@@ -866,12 +871,12 @@ const zoneGeo = key => ({ type:'FeatureCollection', features:(ZONES.home||[]).ma
   return { type:'Feature', properties:{id:z.id}, geometry:{type:'Polygon', coordinates:[ring]} };
 }) });
 let realFailed = false; const MAPS = {};
-const canReal = () => !realFailed && window.maplibregl && !new URLSearchParams(location.search).has('nomap')
+const canReal = () => !realFailed && window.mapboxgl && !new URLSearchParams(location.search).has('nomap')
   && (() => { try { return !!document.createElement('canvas').getContext('webgl2') || !!document.createElement('canvas').getContext('webgl'); } catch(_) { return false; } })();
 function defaultView(key, map){
   const h = map.getContainer().clientHeight || FRAME_H;
   if(REAL[key] === 'list'){
-    const b = new maplibregl.LngLatBounds(); Object.values(SHELTER_LL).forEach(ll => b.extend(ll)); b.extend(toLL(YOU.home[0] + 16, YOU.home[1] + 20));
+    const b = new mapboxgl.LngLatBounds(); Object.values(SHELTER_LL).forEach(ll => b.extend(ll)); b.extend(toLL(YOU.home[0] + 16, YOU.home[1] + 20));
     return map.cameraForBounds(b, { padding:{ top:150, bottom: Math.max(40, h - 335), left:50, right:70 } });
   }
   return { center: toLL(FRAME_W/2, h/2), zoom: GEO.zoom, bearing:0, pitch:0 };
@@ -882,12 +887,12 @@ function realMapInit(root){
   if(!M){
     const el = document.createElement('div'); el.className = 'rmap';
     root.appendChild(el);
-    const map = new maplibregl.Map({ container:el, style:MAP_STYLE, attributionControl:false, dragRotate:false, pitchWithRotate:false, touchPitch:false,
+    const map = new mapboxgl.Map({ container:el, style:MAP_STYLE, attributionControl:false, logoPosition:'top-left', projection:'mercator', dragRotate:false, pitchWithRotate:false, touchPitch:false,
       center: toLL(FRAME_W/2, FRAME_H/2), zoom: GEO.zoom, minZoom: 11, maxZoom: 19, fadeDuration: 0 });
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.AttributionControl({ compact:true }), 'top-left');
+    map.addControl(new mapboxgl.AttributionControl({ compact:true }), 'top-left');
     M = MAPS[key] = { el, map, markers:[], ready:false, tiles:false };
-    map.on('data', e => { if(e.dataType === 'source' && e.sourceId === 'omt' && e.tile) M.tiles = true; });
+    map.on('data', e => { if(e.dataType === 'source' && e.sourceId === 'mb' && e.tile) M.tiles = true; });
     map.on('load', () => {
       M.ready = true;
       map.addSource('zones', { type:'geojson', data: zoneGeo(key) });
@@ -900,7 +905,7 @@ function realMapInit(root){
     });
     map.on('movestart', e => { if(e.originalEvent) M.root.dataset.moved = '1'; });
     map.on('moveend', () => { if(M.ready) S.mapv[key] = { c: map.getCenter().toArray(), z: map.getZoom() }; });
-    /* No tiles after 8 s (offline, blocked): fall back to the Figma image map for this session. */
+    /* No tiles after 12 s (offline, blocked): fall back to the Figma image map for this session. */
     if(new URLSearchParams(location.search).get('mapstyle') !== 'test')
       setTimeout(() => { if(!M.tiles){ realFailed = true; map.remove(); el.remove(); delete MAPS[key]; if(views.contains(M.root)) refresh(); } }, 12000);
   } else {
@@ -918,7 +923,7 @@ function realMapInit(root){
     /* the list map's own 'you are here' dot goes where the home map's Your location label points (its dot is 16, 20 in) */
     const ll = mk.dataset.pin ? SHELTER_LL[mk.dataset.pin] : mk.classList.contains('you') ? toLL(YOU.home[0] + 16, YOU.home[1] + 20) : toLL(+mk.dataset.x, +mk.dataset.y);
     mk.style.left = mk.style.top = '';
-    M.markers.push(new maplibregl.Marker({ element: mk, anchor: mk.classList.contains('tl') ? 'top-left' : 'center' }).setLngLat(ll).addTo(map));
+    M.markers.push(new mapboxgl.Marker({ element: mk, anchor: mk.classList.contains('tl') ? 'top-left' : 'center' }).setLngLat(ll).addTo(map));
   });
   root._recenter = () => map.easeTo({ ...defaultView(key, map), duration: 400 });
   root._focus = (x, y, id) => { const ll = id ? SHELTER_LL[id] : toLL(x, y); map.easeTo({ center: ll, offset: [0, 230 - map.getContainer().clientHeight/2], duration: 350 }); };

@@ -29,6 +29,8 @@ async function homeScreenApp(browser, windowH, query = '?nomap') {
     Object.defineProperty(screen, 'width', { get: () => 393 });
     Object.defineProperty(screen, 'height', { get: () => 852 });
   });
+  // Mapbox sends usage pings; answer them locally so the tests run offline and quietly.
+  await ctx.route(/^https:\/\/[a-z.]*mapbox\.com\//, r => r.fulfill({ status: 204, body: '' }));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

@@ -6,7 +6,7 @@ A clickable iPhone 16 prototype built from the Figma file (section "Current Flow
 - **Live link (Vercel):** every merge to `main` redeploys it.
 - **On iPhone:** open the link in Safari, tap Share > Add to Home Screen. It opens full screen like an app.
   - After a change to the status bar setting (`apple-mobile-web-app-status-bar-style`), delete the home-screen icon and add it again. iOS only reads that setting when the icon is added.
-  - The home, shelter list and SOS maps are a live map of Charleston (MapLibre, with free OpenFreeMap tiles, colored like the Figma map). Without internet, or with `?nomap` on the link, they fall back to the Figma map images.
+  - The home, shelter list and SOS maps are a live map of Charleston (Mapbox, colored like the Figma map; the Watchman map stays the Figma image). Without internet, or with `?nomap` on the link, they fall back to the Figma map images.
   - Add `?debug` to the link to see the sizes iOS reports. A screenshot of that panel is the fastest way to explain a layout problem on a device.
 
 ## Making changes
@@ -19,7 +19,7 @@ A clickable iPhone 16 prototype built from the Figma file (section "Current Flow
 
 ## What's here
 - `index.html`: the prototype. Screens are in `V`, and each screen's settings (flow, tab, status bar) are in `SCREENS`.
-- `vendor/maplibre-gl/`: the map library (MapLibre GL JS 5.24.1, BSD license), served from this repo.
+- `vendor/mapbox-gl/`: the map library (Mapbox GL JS 3.36.1, Mapbox terms of service), served from this repo. The public token is `MAPBOX_TOKEN` in `index.html`; restrict it to the Vercel domains in your Mapbox account.
 - `assets/`: photos, maps and icons, shared with the component gallery.
 - `fonts/`: GT Planar and FKT Sinvoll Sans Mono, the Figma fonts. These are **trial** versions; check the licenses before sharing the link widely. Instrument Sans and DM Mono load from Google Fonts as fallbacks.
 - `components/`: component gallery with Figma links. See `components/SYNC.md`.
