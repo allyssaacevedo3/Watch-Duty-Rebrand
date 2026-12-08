@@ -153,3 +153,25 @@ test('real map: opens with pins, zone and your location where Figma has them, an
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test('Watchman real map: live, not red, pins and your location where Figma has them', async ({ browser }) => {
+  const { ctx, page, errors } = await homeScreenApp(browser, 852, '?mapstyle=test');
+  await page.evaluate(() => { S.watchman = true; render('wmap'); });
+  await page.waitForFunction(() => MAPS.wmap && MAPS.wmap.ready);
+  await page.waitForTimeout(200);
+  expect(await page.locator('.map.real canvas').count()).toBe(1);
+  // Its own grey style, never the red one, and no warning zone.
+  expect(await page.evaluate(() => MAPS.wmap.map.getPaintProperty('bg', 'background-color'))).toBe('#F0F1F3');
+  expect(await page.evaluate(() => !!MAPS.wmap.map.getLayer('zone-fill'))).toBe(false);
+  const pins = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.map [data-pin]')].map(p => {
+    const r = p.getBoundingClientRect(); return [p.dataset.pin, [Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)]];
+  })));
+  for (const [id, [x, y]] of Object.entries({ trini:[232,292], bay:[328,512], canne:[88,498] })) {
+    expect(Math.abs(pins[id][0] - x), id).toBeLessThanOrEqual(1);
+    expect(Math.abs(pins[id][1] - y), id).toBeLessThanOrEqual(1);
+  }
+  const you = await page.locator('.map .mk.tl').evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
+  expect(you).toEqual([150, 380]);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});

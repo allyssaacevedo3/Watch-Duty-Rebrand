@@ -826,14 +826,16 @@ const W = FRAME_W, H = FRAME_H, MAXZ = 4;
 const MAPBOX_TOKEN = 'pk.eyJ1IjoiYWxseXNzYWFjZXZlZG8iLCJhIjoiY213MmppOWNhMDAxbzJ4cHp6ZG56ZXpzdyJ9.hRU4zr5KbvxfPmZNKrSYJg';
 if(window.mapboxgl) mapboxgl.accessToken = MAPBOX_TOKEN;
 const GEO = { ax:300, ay:335, lat:32.7985, lng:-79.9565, zoom:15 };   // Hampton Park oval
-const toLL = (x, y) => {
-  const W0 = 512 * 2 ** GEO.zoom, R = Math.PI / 180;
-  const mx = (GEO.lng + 180) / 360 * W0, my = (1 - Math.log(Math.tan(Math.PI/4 + GEO.lat*R/2)) / Math.PI) / 2 * W0;
-  const px = mx + (x - GEO.ax), py = my + (y - GEO.ay);
+/* The Watchman map is a screenshot of Dayton, TX: same idea, its own anchor (US 90 at SH 146) and zoom. Approximate. */
+const GEO_W = { ax:300, ay:398, lat:30.0466, lng:-94.8852, zoom:12.2 };
+const toLL = (x, y, g = GEO) => {
+  const W0 = 512 * 2 ** g.zoom, R = Math.PI / 180;
+  const mx = (g.lng + 180) / 360 * W0, my = (1 - Math.log(Math.tan(Math.PI/4 + g.lat*R/2)) / Math.PI) / 2 * W0;
+  const px = mx + (x - g.ax), py = my + (y - g.ay);
   return [px / W0 * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * py / W0))) / R];
 };
 const SHELTER_LL = { trini:toLL(257,92), bay:toLL(337,676), canne:toLL(43,687), marrot:toLL(372,560) };
-const REAL = { home:'home', list:'list', sos:'home' };   // which map screens use the real map
+const REAL = { home:'home', list:'list', sos:'home', wmap:'watch' };   // which map screens use the real map
 const FONT = ['Open Sans Regular','Arial Unicode MS Regular'], FONTB = ['Open Sans Bold','Arial Unicode MS Bold'];
 /* Layers read the Mapbox Streets v8 tiles (source-layer and class names follow that schema). */
 const MAP_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test'
@@ -864,6 +866,33 @@ const MAP_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test
           layout:{'text-field':['upcase',['coalesce',['get','name_en'],['get','name']]],'text-font':FONTB,'text-size':14,'text-letter-spacing':.1,'text-max-width':8},
           paint:{'text-color':'#8F8584','text-halo-color':'#F5EDEC','text-halo-width':1.5}},
       ] };
+/* Watchman map (Dayton): never the red style. Greys, greens and blues sampled from the Figma Watchman map. */
+const WATCH_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test'
+  ? { version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#F0F1F3'}}] }
+  : { version:8, glyphs:'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+      sources:{ mb:{ type:'vector', url:'mapbox://mapbox.mapbox-streets-v8' } },
+      layers:[
+        {id:'bg', type:'background', paint:{'background-color':'#F0F1F3'}},
+        {id:'green', type:'fill', source:'mb', 'source-layer':'landuse', filter:['in',['get','class'],['literal',['park','cemetery','grass','scrub','pitch','agriculture']]], paint:{'fill-color':'#D4F1DD'}},
+        {id:'wood', type:'fill', source:'mb', 'source-layer':'landuse', filter:['==',['get','class'],'wood'], paint:{'fill-color':'#B0E4C0'}},
+        {id:'wetland', type:'fill', source:'mb', 'source-layer':'landuse_overlay', paint:{'fill-color':'#D4F1DD'}},
+        {id:'sand', type:'fill', source:'mb', 'source-layer':'landuse', filter:['==',['get','class'],'sand'], paint:{'fill-color':'#EBE4DA'}},
+        {id:'water', type:'fill', source:'mb', 'source-layer':'water', paint:{'fill-color':'#A8DBF6'}},
+        {id:'waterway', type:'line', source:'mb', 'source-layer':'waterway', paint:{'line-color':'#A8DBF6','line-width':1}},
+        {id:'building', type:'fill', source:'mb', 'source-layer':'building', minzoom:14, paint:{'fill-color':'#E4E5EA'}},
+        {id:'road', type:'line', source:'mb', 'source-layer':'road', filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','street','street_limited','service']]],
+          layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':['match',['get','class'],['motorway','trunk','primary'],'#A9A8C3','#C2C1CF'],
+          'line-width':['interpolate',['exponential',1.5],['zoom'],10,['match',['get','class'],['motorway','trunk','primary'],1.5,.5],13,['match',['get','class'],['motorway','trunk','primary'],3,['secondary','tertiary'],1.8,1.2],17,['match',['get','class'],['motorway','trunk','primary'],12,['secondary','tertiary'],9,6]]}},
+        {id:'rail', type:'line', source:'mb', 'source-layer':'road', filter:['in',['get','class'],['literal',['major_rail','minor_rail']]], paint:{'line-color':'#C2C1CF','line-width':1,'line-dasharray':[3,2]}},
+        {id:'road-label', type:'symbol', source:'mb', 'source-layer':'road', minzoom:14, filter:['all',['has','name'],['in',['get','class'],['literal',['primary','secondary','tertiary','street']]]],
+          layout:{'symbol-placement':'line','text-field':['coalesce',['get','name_en'],['get','name']],'text-font':FONT,'text-size':11},
+          paint:{'text-color':'#5B5C63','text-halo-color':'#F0F1F3','text-halo-width':1.5}},
+        {id:'place-label', type:'symbol', source:'mb', 'source-layer':'place_label', filter:['in',['get','type'],['literal',['city','town','village','hamlet','suburb','neighbourhood']]],
+          layout:{'text-field':['coalesce',['get','name_en'],['get','name']],'text-font':FONT,'text-size':['match',['get','type'],['city','town'],15,13],'text-max-width':8},
+          paint:{'text-color':'#27282D','text-halo-color':'#F0F1F3','text-halo-width':1.5}},
+      ] };
+/* Per map: which screenshot anchor and style it uses. */
+const AREA = key => REAL[key] === 'watch' ? { geo:GEO_W, style:WATCH_STYLE, zones:false } : { geo:GEO, style:MAP_STYLE, zones:true };
 const zoneGeo = key => ({ type:'FeatureCollection', features:(ZONES.home||[]).map(z => {
   const pts = z.d.match(/-?\d+(\.\d+)?/g).map(Number), ring = [];
   for(let i = 0; i < pts.length; i += 2) ring.push(toLL(pts[i], pts[i+1]));
@@ -879,22 +908,25 @@ function defaultView(key, map){
     const b = new mapboxgl.LngLatBounds(); Object.values(SHELTER_LL).forEach(ll => b.extend(ll)); b.extend(toLL(YOU.home[0] + 16, YOU.home[1] + 20));
     return map.cameraForBounds(b, { padding:{ top:150, bottom: Math.max(40, h - 335), left:50, right:70 } });
   }
-  return { center: toLL(FRAME_W/2, h/2), zoom: GEO.zoom, bearing:0, pitch:0 };
+  const g = AREA(key).geo;
+  return { center: toLL(FRAME_W/2, h/2, g), zoom: g.zoom, bearing:0, pitch:0 };
 }
 function realMapInit(root){
   const key = root.dataset.map;
   let M = MAPS[key];
+  const A_ = AREA(key), g = A_.geo;
   if(!M){
     const el = document.createElement('div'); el.className = 'rmap';
     root.appendChild(el);
-    const map = new mapboxgl.Map({ container:el, style:MAP_STYLE, attributionControl:false, logoPosition:'top-left', projection:'mercator', dragRotate:false, pitchWithRotate:false, touchPitch:false,
-      center: toLL(FRAME_W/2, FRAME_H/2), zoom: GEO.zoom, minZoom: 11, maxZoom: 19, fadeDuration: 0 });
+    const map = new mapboxgl.Map({ container:el, style:A_.style, attributionControl:false, logoPosition:'top-left', projection:'mercator', dragRotate:false, pitchWithRotate:false, touchPitch:false,
+      center: toLL(FRAME_W/2, FRAME_H/2, g), zoom: g.zoom, minZoom: 10, maxZoom: 19, fadeDuration: 0 });
     map.touchZoomRotate.disableRotation();
     map.addControl(new mapboxgl.AttributionControl({ compact:true }), 'top-left');
     M = MAPS[key] = { el, map, markers:[], ready:false, tiles:false };
     map.on('data', e => { if(e.dataType === 'source' && e.sourceId === 'mb' && e.tile) M.tiles = true; });
     map.on('load', () => {
       M.ready = true;
+      if(!A_.zones){ if(!S.mapv[key]) map.jumpTo(defaultView(key, map)); return; }
       map.addSource('zones', { type:'geojson', data: zoneGeo(key) });
       map.addLayer({ id:'zone-fill', type:'fill', source:'zones', paint:{ 'fill-color':'#ABABAB', 'fill-opacity':.4 } });
       map.addLayer({ id:'zone-line', type:'line', source:'zones', paint:{ 'line-color':'#000', 'line-width':1 } });
@@ -921,12 +953,12 @@ function realMapInit(root){
   M.markers.forEach(m => m.remove()); M.markers = [];
   root.querySelectorAll(':scope > .mk').forEach(mk => {
     /* the list map's own 'you are here' dot goes where the home map's Your location label points (its dot is 16, 20 in) */
-    const ll = mk.dataset.pin ? SHELTER_LL[mk.dataset.pin] : mk.classList.contains('you') ? toLL(YOU.home[0] + 16, YOU.home[1] + 20) : toLL(+mk.dataset.x, +mk.dataset.y);
+    const ll = g !== GEO ? toLL(+mk.dataset.x, +mk.dataset.y, g) : mk.dataset.pin ? SHELTER_LL[mk.dataset.pin] : mk.classList.contains('you') ? toLL(YOU.home[0] + 16, YOU.home[1] + 20) : toLL(+mk.dataset.x, +mk.dataset.y);
     mk.style.left = mk.style.top = '';
     M.markers.push(new mapboxgl.Marker({ element: mk, anchor: mk.classList.contains('tl') ? 'top-left' : 'center' }).setLngLat(ll).addTo(map));
   });
   root._recenter = () => map.easeTo({ ...defaultView(key, map), duration: 400 });
-  root._focus = (x, y, id) => { const ll = id ? SHELTER_LL[id] : toLL(x, y); map.easeTo({ center: ll, offset: [0, 230 - map.getContainer().clientHeight/2], duration: 350 }); };
+  root._focus = (x, y, id) => { const ll = id && g === GEO ? SHELTER_LL[id] : toLL(x, y, g); map.easeTo({ center: ll, offset: [0, 230 - map.getContainer().clientHeight/2], duration: 350 }); };
 }
 
 function mapInit(root){
