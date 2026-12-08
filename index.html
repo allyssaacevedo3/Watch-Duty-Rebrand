@@ -129,6 +129,7 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .map .mlayer{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;overflow:visible;pointer-events:none}
 .map .zone{fill:#ABABAB;fill-opacity:.4;stroke:#000;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:visiblePainted;cursor:pointer}
 .map .mk.tl{transform:none}
+.map .zlabel{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 8px;background:#fff;border:1px solid #000;color:#000;font:700 14px/18px var(--sans);letter-spacing:-.3px;white-space:nowrap;cursor:pointer}
 /* real map (Mapbox): fills the map area; the Figma image stays underneath until the tiles load */
 .map .rmap{position:absolute;inset:0;background:#F2E8E7}
 .map.real > .mimg, .map.real > .mlayer{visibility:hidden}
@@ -370,6 +371,10 @@ const SHELTERS = [
 /* pin spots, in map coordinates (pin centres from the Figma frames) */
 /* Warning zone on the home map (Figma "Seeking Shelter Flow 7", node 9643:4132), in map coordinates. */
 const ZONES = { home: [{ id:'hurricane', label:'Severe hurricane warning zone', d:'M -24 138 L 57 385 L 215.5 356 L 259.5 443.5 L 121.5 514.5 L 180 647.5 L 280 633.5 L 330.5 750 L 434.5 731 L 434.5 101 Z' }] };
+/* The zone's name, on the zone: a label pinned in map coordinates (moves with the map); tapping it reopens the warning. */
+const ZLABEL = { hurricane:[150,215] };
+const HURRICANE_PATH = 'M11.33 2.86C11.42 2.86 11.51 2.87 11.59 2.9C11.68 2.93 11.75 2.98 11.82 3.04C11.88 3.11 11.93 3.19 11.95 3.27C11.98 3.36 11.99 3.45 11.98 3.54L11.65 6.2C12.78 6.13 13.91 6.4 14.9 6.97C15.02 7.04 15.14 7.11 15.25 7.19C15.4 7.26 15.54 7.34 15.68 7.42C16.8 8.06 17.72 8.99 18.37 10.11C19.02 11.23 19.35 12.5 19.35 13.79C19.35 15.08 19.02 16.35 18.37 17.47C17.72 18.58 16.79 19.51 15.68 20.16L15.68 20.16C14.65 20.75 13.49 21.09 12.3 21.14L12.28 20.54H12.28L12.3 21.14C12.22 21.14 12.13 21.13 12.05 21.09C11.97 21.06 11.9 21.01 11.84 20.94C11.78 20.88 11.73 20.8 11.71 20.72C11.68 20.64 11.67 20.55 11.68 20.46L12.01 17.78C11 17.79 9.99 17.52 9.1 17.01C8.98 16.94 8.86 16.86 8.75 16.78C8.6 16.71 8.46 16.64 8.32 16.56C7.2 15.91 6.28 14.98 5.63 13.87C4.98 12.75 4.65 11.48 4.64 10.19C4.65 8.9 4.98 7.63 5.63 6.51C6.28 5.39 7.2 4.46 8.32 3.82L8.67 3.63C9.5 3.21 10.4 2.95 11.33 2.86ZM12 10.51C11.74 10.51 11.48 10.58 11.26 10.71C10.8 10.97 10.52 11.46 10.52 11.99C10.52 12.25 10.59 12.5 10.72 12.73C10.85 12.95 11.04 13.14 11.26 13.27C11.48 13.4 11.74 13.47 12 13.47C12.26 13.47 12.51 13.4 12.74 13.27C12.96 13.14 13.15 12.95 13.28 12.73C13.41 12.5 13.48 12.25 13.48 11.99C13.48 11.73 13.41 11.47 13.28 11.25C13.15 11.03 12.96 10.84 12.74 10.71C12.51 10.58 12.26 10.51 12 10.51Z';
+const zlabels = key => (ZONES[key]||[]).filter(z => ZLABEL[z.id]).map(z => `<button class="mk zlabel" data-x="${ZLABEL[z.id][0]}" data-y="${ZLABEL[z.id][1]}" data-act="zone" aria-label="${z.label}: show details"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${HURRICANE_PATH}" fill="var(--red)"/></svg>Hurricane warning zone</button>`).join('');
 const zones = key => `<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="false">${(ZONES[key]||[]).map(z => `<path class="zone" d="${z.d}" data-zone="${z.id}" data-act="zone" role="button" tabindex="0" aria-label="${z.label}: show details"/>`).join('')}</svg>`;
 /* Your location (same marker as the Watchman map), in map coordinates. */
 const YOU = { home:[150,380] };
@@ -528,7 +533,7 @@ o5(){ return {html:`<div class="view tap hist" data-go="home" role="button" tabi
   <div class="hcard" style="top:calc(722px - var(--dy,0px))">Disaster history in your area</div></div>`}; },
 
 home(){ return {tab:'map', html:`<div class="view"><div class="map" data-map="home"><img class="mimg" src="${A.homeMap}" alt="Map of your area" draggable="false">
-  ${zones('home')}${you('home')}
+  ${zones('home')}${zlabels('home')}${you('home')}
   ${Object.entries(HOME_PINS).map(([id,p])=>pin(id,p)).join('')}</div>
   ${mapbtns()}
   ${S.alertMin ? '' : `<div class="redcard" style="position:absolute;left:30px;top:266px;width:326px;padding:25px 17px 17px;z-index:3">
@@ -560,7 +565,7 @@ list(){
 
 route(){ const s = SHELTERS.find(x=>x.id===S.shelter), r = routeOf(s.id), d = 'M ' + r.pts.map(p=>p.join(' ')).join(' L ');
   return {tab:'map', html:`<div class="view"><div class="map" data-map="route"><img class="mimg" src="${A.homeMap}" alt="Map with the route to ${s.name}" draggable="false">
-  ${zones('home')}<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="true"><path class="route case" d="${d}"/><path class="route core" d="${d}"/></svg>${you('home')}
+  ${zones('home')}<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="true"><path class="route case" d="${d}"/><path class="route core" d="${d}"/></svg>${zlabels('home')}${you('home')}
   ${pin(s.id, SHELTER_XY[s.id], true)}</div>
   <button class="mapbtn" style="left:321px;top:100px" data-act="recenter" aria-label="Show the whole route">${F.nav}</button>
   <div class="rcard" role="region" aria-label="Route to ${s.name}">

@@ -144,6 +144,11 @@ test('real map: opens with pins, zone and your location where Figma has them, an
   const you = await page.locator('.melocation').evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
   expect(you).toEqual([150, 380]);
   expect(await page.evaluate(() => !!MAPS.home.map.getLayer('zone-fill'))).toBe(true);
+  // The zone is labelled where Figma-space (150, 215) lands, and the label moves with the map.
+  const zl = await page.locator('.zlabel').evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.left + r.width/2), Math.round(r.top + r.height/2)]; });
+  expect(Math.abs(zl[0] - 150)).toBeLessThanOrEqual(1);
+  expect(Math.abs(zl[1] - 215)).toBeLessThanOrEqual(1);
+  await expect(page.locator('.zlabel')).toHaveText('Hurricane warning zone');
   // Dragging moves the map and the pins with it.
   await page.mouse.move(200, 500); await page.mouse.down(); await page.mouse.move(150, 420, { steps: 8 }); await page.mouse.up();
   await page.waitForTimeout(300);

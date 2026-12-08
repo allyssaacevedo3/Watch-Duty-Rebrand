@@ -15,6 +15,6 @@ One name per part of the app. Use these in Figma, in code comments and in reques
 | Watchman alert | `S.posts` | An update a Watchman posts, which others can comment on | post |
 | SOS | `sosCount`, `sosSent`, `sosStatus`, `sosDone` | Sending your location to 911: countdown, location sent, help on the way, cancelled | |
 | SOS bar | `.sosbar` | The hold-to-send red bar on the home map | |
-| Warning zone | `ZONES`, `.zone` | The grey outlined area on the home map under the warning; tap it to bring the warning back | |
+| Warning zone | `ZONES`, `.zone`, `.zlabel` | The grey outlined area on the home map under the warning, labelled "Hurricane warning zone"; tap it to bring the warning back | |
 | Your location | `YOU`, `.melocation` | The yellow "Your location" marker on the maps | |
 | Escape route | `route`, `ROUTES`, `MODES`, `.rcard` | The safest route from your location to a shelter, opened by Get directions, for driving, biking or walking; Trini's goes around the warning zone | directions |
