@@ -201,6 +201,22 @@ test('escape route: Get directions to Trini draws a route around the warning zon
     const ys = routeOf('trini').pts.map(p => m.project(toLL(...p)).y + r.top); return [Math.min(...ys), Math.max(...ys), document.querySelector('.rcard').getBoundingClientRect().top]; });
   expect(fit[0]).toBeGreaterThan(40);
   expect(fit[1]).toBeLessThan(fit[2] - 40);
+  // Drive, Bike, Walk: each gives its own time and tip, and the route still fits above the card.
+  const drive = await page.locator('#rmeta').textContent();
+  expect(drive).toMatch(/min drive/);
+  await page.locator('[data-act="mode"][data-id="walk"]').click();
+  expect(await page.locator('[data-act="mode"][data-id="walk"]').getAttribute('aria-checked')).toBe('true');
+  const walk = await page.locator('#rmeta').textContent();
+  expect(walk).toMatch(/min walk/);
+  expect(parseInt(walk)).toBeGreaterThan(parseInt(drive));
+  await expect(page.locator('.rcard')).toContainText('power lines');
+  await page.locator('[data-act="mode"][data-id="bike"]').click();
+  expect(await page.locator('#rmeta').textContent()).toMatch(/min bike/);
+  await page.waitForTimeout(200);
+  const fit2 = await page.evaluate(() => { const m = MAPS.route.map, r = m.getContainer().getBoundingClientRect();
+    const ys = routeOf('trini').pts.map(p => m.project(toLL(...p)).y + r.top); return [Math.min(...ys), Math.max(...ys), document.querySelector('.rcard').getBoundingClientRect().top]; });
+  expect(fit2[0]).toBeGreaterThan(40);
+  expect(fit2[1]).toBeLessThan(fit2[2] - 40);
   // End route goes back.
   await page.locator('.rcard [data-back]').click();
   expect(await page.evaluate(() => current)).toBe('list');

@@ -148,9 +148,10 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .mapbtn svg{display:block;width:100%;height:100%}
 .redcard{background:var(--red);border:1px solid var(--ink);color:#fff;padding:17px}
 /* escape route: black casing, yellow core, like the yellow-and-black markers */
+.rcard .rmodes button{flex:1;width:auto}
 .map .route{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .map .route.case{stroke:#000;stroke-width:9px}.map .route.core{stroke:var(--yellow);stroke-width:5px}
-.rcard{position:absolute;left:31px;top:calc(560px - var(--dy,0px));width:331px;background:var(--yellow);border:1px solid #000;padding:16px 16px 17px;z-index:3}
+.rcard{position:absolute;left:31px;top:calc(470px - var(--dy,0px));width:331px;background:var(--yellow);border:1px solid #000;padding:16px 16px 17px;z-index:3}
 .redcard p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
 .redcard .min{position:absolute;right:10px;top:10px;width:24px;height:24px;display:grid;place-items:center}
 .redcard .min svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}
@@ -386,7 +387,7 @@ const KINDS = [['tornado','Tornado'],['flooding','Flooding'],['storm','Severe st
 const TIPS = {tornado:'Take cover in an interior room away from windows.',flooding:'Move to higher ground and avoid flooded roads.',storm:'Stay indoors and away from windows.',fire:'Be ready to evacuate. Follow local orders.',hurricane:'Secure outdoor items and seek shelter.',winter:'Stay indoors and keep warm.',tsunami:'Move inland and to high ground now.',volcano:'Stay indoors and avoid ash.',other:'Stay alert and follow local guidance.'};
 
 const fresh = () => ({
-  watchman:false, pending:false, shelter:'trini', alertMin:false, mapv:{}, routeMeta:{},
+  watchman:false, pending:false, shelter:'trini', alertMin:false, mapv:{}, routeMeta:{}, mode:'drive',
   likes:{bobby:false,dana:false,bob:false,mandy:false}, dislikes:{}, open:{bobby:false},
   form:{dob:'03/16/1980',marital:'Married',kids:'Yes',commit:'Yes',more:'',why:''},
   picks:['tornado','storm'], distance:'9 miles', details:'Funnel cloud touching down near Loop 288', photo:null,
@@ -565,8 +566,10 @@ route(){ const s = SHELTERS.find(x=>x.id===S.shelter), r = routeOf(s.id), d = 'M
   <div class="rcard" role="region" aria-label="Route to ${s.name}">
     <div class="mono" style="color:var(--ink2)">${r.safe ? 'Safest route' : 'Route'}</div>
     <div style="font:400 28px/28px var(--sans);letter-spacing:-.4px;margin-top:6px">${s.name}</div>
-    <div class="mono" style="margin-top:10px" id="rmeta">${S.routeMeta[s.id] || routeEstimate(s.id)}</div>
+    <div class="seg rmodes" role="radiogroup" aria-label="How are you getting there?" style="margin-top:14px;flex-wrap:nowrap">${Object.entries(MODES).map(([k,m])=>`<button role="radio" aria-checked="${S.mode===k}" class="${S.mode===k?'on':''}" data-act="mode" data-id="${k}">${m.label}</button>`).join('')}</div>
+    <div class="mono" style="margin-top:12px" id="rmeta">${S.routeMeta[rkey(s.id)] || routeEstimate(s.id)}</div>
     <div class="mono" style="margin-top:4px">${r.safe ? 'Goes around the hurricane warning zone' : 'Check the warning zone before you go'}</div>
+    <div class="mono" style="margin-top:4px;color:var(--ink2)">${MODES[S.mode].tip}</div>
     <div style="display:flex;gap:12px;margin-top:16px"><button class="btn dark" data-nop>Start ${I.arrow}</button><button class="btn" style="background:#fff" data-back>End route</button></div>
   </div></div>`}; },
 
@@ -928,11 +931,11 @@ const canReal = () => !realFailed && window.mapboxgl && !new URLSearchParams(loc
 function defaultView(key, map){
   const h = map.getContainer().clientHeight || FRAME_H;
   if(REAL[key] === 'route'){
-    const b = new mapboxgl.LngLatBounds(); (ROUTE_LL[S.shelter] || routeOf(S.shelter).pts.map(p => toLL(...p))).forEach(ll => b.extend(ll));
+    const b = new mapboxgl.LngLatBounds(); (ROUTE_LL[rkey(S.shelter)] || routeOf(S.shelter).pts.map(p => toLL(...p))).forEach(ll => b.extend(ll));
     /* keep the whole route above the route card (and the Your location label, 40px tall, below the line's start) */
     const card = document.querySelector('.rcard'), top = map.getContainer().getBoundingClientRect().top, k = h / map.getContainer().getBoundingClientRect().height || 1;
     const cardTop = card ? (card.getBoundingClientRect().top - top) * k : h - 300;
-    const padding = { top:110, bottom: Math.max(40, h - cardTop + 64), left:44, right:80 };
+    const padding = { top:160, bottom: Math.max(40, h - cardTop + 60), left:44, right:84 };
     return { ...map.cameraForBounds(b, { padding, maxZoom:16 }), padding };   // Mapbox centres within the padding only when it is passed on
   }
   if(REAL[key] === 'list'){
@@ -943,13 +946,20 @@ function defaultView(key, map){
   return { center: toLL(FRAME_W/2, h/2, g), zoom: g.zoom, bearing:0, pitch:0 };
 }
 /* ---------- escape route ---------- */
-const ROUTE_LL = {};   // shelter id -> [lng,lat] street route from Mapbox Directions, once fetched
+/* How you're getting there: each has its own Mapbox Directions profile, a fallback speed (m/s) and a safety tip. */
+const MODES = {
+  drive:{ label:'Drive', profile:'driving', speed:8.9, verb:'drive', tip:'Never drive through flooded roads.' },
+  bike: { label:'Bike',  profile:'cycling', speed:4.5, verb:'bike',  tip:'Watch for debris and strong gusts.' },
+  walk: { label:'Walk',  profile:'walking', speed:1.4, verb:'walk',  tip:'Keep away from downed power lines.' },
+};
+const rkey = id => id + ':' + S.mode;
+const ROUTE_LL = {};   // 'shelter:mode' -> [lng,lat] street route from Mapbox Directions, once fetched
 const metres = pts => { let m = 0; for(let i = 1; i < pts.length; i++){ const [a,b] = [pts[i-1],pts[i]], R = Math.PI/180;
   const x = (b[0]-a[0])*R*Math.cos((a[1]+b[1])/2*R), y = (b[1]-a[1])*R; m += Math.hypot(x,y)*6371000; } return m; };
-const fmtMeta = (sec, m) => `${Math.max(1, Math.round(sec/60))} min drive · ${(m/1609.34).toFixed(1)} mi`;
-const routeEstimate = id => { const m = metres(routeOf(id).pts.map(p => toLL(...p))); return fmtMeta(m / 8.9, m); };   // ~20 mph in town
+const fmtMeta = (sec, m, mode = S.mode) => `${Math.max(1, Math.round(sec/60))} min ${MODES[mode].verb} · ${(m/1609.34).toFixed(1)} mi`;
+const routeEstimate = id => { const m = metres(routeOf(id).pts.map(p => toLL(...p))); return fmtMeta(m / MODES[S.mode].speed, m); };
 function drawRoute(M, id){
-  const map = M.map, coords = ROUTE_LL[id] || routeOf(id).pts.map(p => toLL(...p));
+  const map = M.map, k = rkey(id), mode = S.mode, coords = ROUTE_LL[k] || routeOf(id).pts.map(p => toLL(...p));
   const data = { type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:coords } };
   if(map.getSource('route')) map.getSource('route').setData(data);
   else {
@@ -957,14 +967,14 @@ function drawRoute(M, id){
     map.addLayer({ id:'route-case', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#000','line-width':9} });
     map.addLayer({ id:'route-core', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#FFB30F','line-width':5} });
   }
-  if(ROUTE_LL[id] || new URLSearchParams(location.search).get('mapstyle') === 'test') return;
+  if(ROUTE_LL[k] || new URLSearchParams(location.search).get('mapstyle') === 'test') return;
   /* Snap the route to real streets, through the waypoints that keep it out of the warning zone. Keeps the drawn line if this fails. */
   const r = routeOf(id), via = r.via.map(i => toLL(...r.pts[i]).map(n => n.toFixed(6)).join(',')).join(';');
-  fetch(`https://api.mapbox.com/directions/v5/mapbox/driving/${via}?geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`)
+  fetch(`https://api.mapbox.com/directions/v5/mapbox/${MODES[mode].profile}/${via}?geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`)
     .then(res => res.ok ? res.json() : Promise.reject(res.status))
     .then(j => { const rt = j.routes && j.routes[0]; if(!rt) return;
-      ROUTE_LL[id] = rt.geometry.coordinates; S.routeMeta[id] = fmtMeta(rt.duration, rt.distance);
-      if(current === 'route' && S.shelter === id){ drawRoute(M, id); const el = document.getElementById('rmeta'); if(el) el.textContent = S.routeMeta[id]; if(!M.root.dataset.moved) map.easeTo({ ...defaultView('route', map), duration:400 }); } })
+      ROUTE_LL[k] = rt.geometry.coordinates; S.routeMeta[k] = fmtMeta(rt.duration, rt.distance, mode);
+      if(current === 'route' && rkey(S.shelter) === k){ drawRoute(M, id); const el = document.getElementById('rmeta'); if(el) el.textContent = S.routeMeta[k]; if(!M.root.dataset.moved) map.easeTo({ ...defaultView('route', map), duration:400 }); } })
     .catch(() => {});
 }
 function realMapInit(root){
@@ -1144,6 +1154,7 @@ scr.addEventListener('click', e => {
     case 'zone': if(current === 'home'){ S.alertMin = false; return refresh(); } return;
     case 'sheet': S.sheet = !S.sheet; return refresh();
     case 'route': S.shelter = id; delete S.mapv.route; return go('route');
+    case 'mode': S.mode = id; delete S.mapv.route; return refresh();
     case 'like': S.likes[id] = !S.likes[id]; if(S.likes[id]) S.dislikes[id]=false; return refresh();
     case 'dislike': S.dislikes[id] = !S.dislikes[id]; if(S.dislikes[id]) S.likes[id]=false; return refresh();
     case 'cmt': S.open[id] = !S.open[id]; return refresh();
