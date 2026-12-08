@@ -147,6 +147,10 @@ textarea.val{resize:none;height:107px;font-family:var(--mono);font-size:15px;let
 .mapbtn{position:absolute;width:44px;height:44px;display:block;z-index:3}
 .mapbtn svg{display:block;width:100%;height:100%}
 .redcard{background:var(--red);border:1px solid var(--ink);color:#fff;padding:17px}
+/* escape route: black casing, yellow core, like the yellow-and-black markers */
+.map .route{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map .route.case{stroke:#000;stroke-width:9px}.map .route.core{stroke:var(--yellow);stroke-width:5px}
+.rcard{position:absolute;left:31px;top:calc(560px - var(--dy,0px));width:331px;background:var(--yellow);border:1px solid #000;padding:16px 16px 17px;z-index:3}
 .redcard p{margin:0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
 .redcard .min{position:absolute;right:10px;top:10px;width:24px;height:24px;display:grid;place-items:center}
 .redcard .min svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}
@@ -370,13 +374,19 @@ const zones = key => `<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="fal
 const YOU = { home:[150,380] };
 const you = key => YOU[key] ? `<div class="mk tl melocation" data-x="${YOU[key][0]}" data-y="${YOU[key][1]}" style="height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;white-space:nowrap"><i style="width:12px;height:12px;border-radius:50%;background:var(--indigo)"></i>Your location</div>` : '';
 const HOME_PINS = {trini:[257,92], bay:[337,676], canne:[43,687]};
+/* Escape routes, in home-map coordinates: from your location's dot to the shelter.
+   Trini's goes west out of the warning zone, north up its west edge, then east above it, so it never crosses the zone.
+   On the live map these points are the waypoints for Mapbox Directions, which snaps the line to real streets. */
+const SHELTER_XY = {trini:[257,92], bay:[337,676], canne:[43,687], marrot:[372,560]};
+const ROUTES = { trini: { safe:true, pts:[[166,400],[100,402],[35,398],[15,320],[-8,230],[-32,150],[-20,108],[80,100],[180,96],[257,92]], via:[0,3,5,7,9] } };
+const routeOf = id => ROUTES[id] || { safe:false, pts:[[166,400], SHELTER_XY[id]], via:[0,1] };
 const WATCH_PINS = {trini:[232,292], bay:[328,512], canne:[88,498]}; /* shelters on the Watchman (Dayton) map */
 const LIST_PINS = {trini:[255,289], bay:[320,185], canne:[100,128], marrot:[355,64]};
 const KINDS = [['tornado','Tornado'],['flooding','Flooding'],['storm','Severe storm'],['fire','Fire'],['hurricane','Hurricane'],['winter','Winter storm'],['tsunami','Tsunami'],['volcano','Volcano activity'],['other','Other']];
 const TIPS = {tornado:'Take cover in an interior room away from windows.',flooding:'Move to higher ground and avoid flooded roads.',storm:'Stay indoors and away from windows.',fire:'Be ready to evacuate. Follow local orders.',hurricane:'Secure outdoor items and seek shelter.',winter:'Stay indoors and keep warm.',tsunami:'Move inland and to high ground now.',volcano:'Stay indoors and avoid ash.',other:'Stay alert and follow local guidance.'};
 
 const fresh = () => ({
-  watchman:false, pending:false, shelter:'trini', alertMin:false, mapv:{},
+  watchman:false, pending:false, shelter:'trini', alertMin:false, mapv:{}, routeMeta:{},
   likes:{bobby:false,dana:false,bob:false,mandy:false}, dislikes:{}, open:{bobby:false},
   form:{dob:'03/16/1980',marital:'Married',kids:'Yes',commit:'Yes',more:'',why:''},
   picks:['tornado','storm'], distance:'9 miles', details:'Funnel cloud touching down near Loop 288', photo:null,
@@ -475,7 +485,7 @@ function hz([kind,x,y,w,h,d], k){
 const SCREENS = {
   o1:{flow:'alert', red:true},
   o2:{flow:'onboarding', sbg:true}, o3:{flow:'onboarding', sbg:true}, o4:{flow:'onboarding'}, o5:{flow:'onboarding'},
-  home:{flow:'shelter', top:true}, list:{flow:'shelter'}, detail:{flow:'shelter'},
+  home:{flow:'shelter', top:true}, list:{flow:'shelter'}, detail:{flow:'shelter'}, route:{flow:'shelter', noem:true},
   alerts:{flow:'shelter', top:true, sbg:true}, profile:{flow:'shelter', top:true, sbg:true},
   resp:{flow:'watchman', sbg:true}, apply:{flow:'watchman', sbg:true}, thanks:{flow:'watchman'},
   wprofile:{flow:'watchman', top:true, sbg:true}, wmap:{flow:'watchman', top:true}, wfeed:{flow:'watchman', top:true, sbg:true},
@@ -532,7 +542,7 @@ list(){
     <div class="body" style="margin-top:5px">${s.addr}</div>
     <div class="mono" style="margin-top:26px">${s.full}% full · ${s.open} beds open</div>
     <div class="seg" style="margin-top:9px;flex-wrap:nowrap">${s.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
-    <button class="btn" style="width:100%;justify-content:center;margin-top:auto" data-nop>Get directions</button></div>`;
+    <button class="btn" style="width:100%;justify-content:center;margin-top:auto" data-act="route" data-id="${s.id}">Get directions</button></div>`;
   return {tab:'map', html:`<div class="view"><div class="map" data-map="list"><img class="mimg" src="${A.carMap}" alt="Map of nearby shelters" draggable="false">
   ${Object.entries(LIST_PINS).map(([id,p])=>pin(id,p,id===S.shelter)).join('')}
   <span class="mk you" data-x="196" data-y="238" aria-label="You are here"></span></div>
@@ -547,6 +557,19 @@ list(){
       <div class="body" style="margin:6px 0 8px;font-size:15px">${s.addr}</div><div class="seg">${s.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div></button>`).join('')}
     </div></div></div>`:''}</div>`}; },
 
+route(){ const s = SHELTERS.find(x=>x.id===S.shelter), r = routeOf(s.id), d = 'M ' + r.pts.map(p=>p.join(' ')).join(' L ');
+  return {tab:'map', html:`<div class="view"><div class="map" data-map="route"><img class="mimg" src="${A.homeMap}" alt="Map with the route to ${s.name}" draggable="false">
+  ${zones('home')}<svg class="mlayer" viewBox="0 0 393 852" aria-hidden="true"><path class="route case" d="${d}"/><path class="route core" d="${d}"/></svg>${you('home')}
+  ${pin(s.id, SHELTER_XY[s.id], true)}</div>
+  <button class="mapbtn" style="left:321px;top:100px" data-act="recenter" aria-label="Show the whole route">${F.nav}</button>
+  <div class="rcard" role="region" aria-label="Route to ${s.name}">
+    <div class="mono" style="color:var(--ink2)">${r.safe ? 'Safest route' : 'Route'}</div>
+    <div style="font:400 28px/28px var(--sans);letter-spacing:-.4px;margin-top:6px">${s.name}</div>
+    <div class="mono" style="margin-top:10px" id="rmeta">${S.routeMeta[s.id] || routeEstimate(s.id)}</div>
+    <div class="mono" style="margin-top:4px">${r.safe ? 'Goes around the hurricane warning zone' : 'Check the warning zone before you go'}</div>
+    <div style="display:flex;gap:12px;margin-top:16px"><button class="btn dark" data-nop>Start ${I.arrow}</button><button class="btn" style="background:#fff" data-back>End route</button></div>
+  </div></div>`}; },
+
 detail(){ const s = SHELTERS.find(x=>x.id===S.shelter); return {tab:'map', light:true, html:`<div class="view"><div class="scroll">
   <div style="position:relative;height:317px;overflow:hidden"><img src="${A.shelterPhoto}" alt="${s.name} building" style="width:393px;height:317px;object-fit:cover">
     <button class="back" data-back style="position:absolute;left:31px;top:62px;color:#2d2d2d">Back</button>
@@ -554,7 +577,7 @@ detail(){ const s = SHELTERS.find(x=>x.id===S.shelter); return {tab:'map', light
       <div style="display:inline-block;background:var(--yellow);border:1px solid #000;padding:11px 10px" class="t3">${s.name}</div><br>
       <div style="display:inline-block;background:var(--yellow);border:1px solid #000;border-top:0;padding:10px 10px" class="body">${s.addr} · ${s.mi} mi</div>
     </div>
-    <button class="btn" style="position:absolute;left:31px;top:266px" data-nop>Get directions</button>
+    <button class="btn" style="position:absolute;left:31px;top:266px" data-act="route" data-id="${s.id}">Get directions</button>
   </div>
   <div class="pad" style="display:flex;flex-direction:column;gap:40px;padding-top:29px;padding-bottom:40px">
     <div class="field"><span class="lab">Current capacity</span><div class="val" style="background:var(--yellow);padding:11px"><span class="mono">${s.full}% full · ${s.open} beds open</span><div class="cap"><i style="width:${s.full}%"></i></div></div></div>
@@ -777,7 +800,7 @@ function setEm(open){ emodal.classList.toggle('open', open); emshade.classList.t
 function paintEm(name, tab){
   /* No emergency reminder anywhere in the Watchman flow (signing up, then the Watchman views) or during an SOS. */
   const flow = SCREENS[name].flow;
-  const show = !S.watchman && flow !== 'watchman' && flow !== 'sos' && !!tab && (name !== 'home' || S.alertMin);
+  const show = !S.watchman && flow !== 'watchman' && flow !== 'sos' && !SCREENS[name].noem && !!tab && (name !== 'home' || S.alertMin);
   emodal.hidden = !show; scr.classList.toggle('em', show); setEm(false);
 }
 (function(){
@@ -835,7 +858,7 @@ const toLL = (x, y, g = GEO) => {
   return [px / W0 * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * py / W0))) / R];
 };
 const SHELTER_LL = { trini:toLL(257,92), bay:toLL(337,676), canne:toLL(43,687), marrot:toLL(372,560) };
-const REAL = { home:'home', list:'list', sos:'home', wmap:'watch' };   // which map screens use the real map
+const REAL = { home:'home', list:'list', sos:'home', route:'route', wmap:'watch' };   // which map screens use the real map
 const FONT = ['Open Sans Regular','Arial Unicode MS Regular'], FONTB = ['Open Sans Bold','Arial Unicode MS Bold'];
 /* Layers read the Mapbox Streets v8 tiles (source-layer and class names follow that schema). */
 const MAP_STYLE = new URLSearchParams(location.search).get('mapstyle') === 'test'
@@ -904,12 +927,45 @@ const canReal = () => !realFailed && window.mapboxgl && !new URLSearchParams(loc
   && (() => { try { return !!document.createElement('canvas').getContext('webgl2') || !!document.createElement('canvas').getContext('webgl'); } catch(_) { return false; } })();
 function defaultView(key, map){
   const h = map.getContainer().clientHeight || FRAME_H;
+  if(REAL[key] === 'route'){
+    const b = new mapboxgl.LngLatBounds(); (ROUTE_LL[S.shelter] || routeOf(S.shelter).pts.map(p => toLL(...p))).forEach(ll => b.extend(ll));
+    /* keep the whole route above the route card (and the Your location label, 40px tall, below the line's start) */
+    const card = document.querySelector('.rcard'), top = map.getContainer().getBoundingClientRect().top, k = h / map.getContainer().getBoundingClientRect().height || 1;
+    const cardTop = card ? (card.getBoundingClientRect().top - top) * k : h - 300;
+    const padding = { top:110, bottom: Math.max(40, h - cardTop + 64), left:44, right:80 };
+    return { ...map.cameraForBounds(b, { padding, maxZoom:16 }), padding };   // Mapbox centres within the padding only when it is passed on
+  }
   if(REAL[key] === 'list'){
     const b = new mapboxgl.LngLatBounds(); Object.values(SHELTER_LL).forEach(ll => b.extend(ll)); b.extend(toLL(YOU.home[0] + 16, YOU.home[1] + 20));
     return map.cameraForBounds(b, { padding:{ top:150, bottom: Math.max(40, h - 335), left:50, right:70 } });
   }
   const g = AREA(key).geo;
   return { center: toLL(FRAME_W/2, h/2, g), zoom: g.zoom, bearing:0, pitch:0 };
+}
+/* ---------- escape route ---------- */
+const ROUTE_LL = {};   // shelter id -> [lng,lat] street route from Mapbox Directions, once fetched
+const metres = pts => { let m = 0; for(let i = 1; i < pts.length; i++){ const [a,b] = [pts[i-1],pts[i]], R = Math.PI/180;
+  const x = (b[0]-a[0])*R*Math.cos((a[1]+b[1])/2*R), y = (b[1]-a[1])*R; m += Math.hypot(x,y)*6371000; } return m; };
+const fmtMeta = (sec, m) => `${Math.max(1, Math.round(sec/60))} min drive · ${(m/1609.34).toFixed(1)} mi`;
+const routeEstimate = id => { const m = metres(routeOf(id).pts.map(p => toLL(...p))); return fmtMeta(m / 8.9, m); };   // ~20 mph in town
+function drawRoute(M, id){
+  const map = M.map, coords = ROUTE_LL[id] || routeOf(id).pts.map(p => toLL(...p));
+  const data = { type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:coords } };
+  if(map.getSource('route')) map.getSource('route').setData(data);
+  else {
+    map.addSource('route', { type:'geojson', data });
+    map.addLayer({ id:'route-case', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#000','line-width':9} });
+    map.addLayer({ id:'route-core', type:'line', source:'route', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#FFB30F','line-width':5} });
+  }
+  if(ROUTE_LL[id] || new URLSearchParams(location.search).get('mapstyle') === 'test') return;
+  /* Snap the route to real streets, through the waypoints that keep it out of the warning zone. Keeps the drawn line if this fails. */
+  const r = routeOf(id), via = r.via.map(i => toLL(...r.pts[i]).map(n => n.toFixed(6)).join(',')).join(';');
+  fetch(`https://api.mapbox.com/directions/v5/mapbox/driving/${via}?geometries=geojson&overview=full&access_token=${MAPBOX_TOKEN}`)
+    .then(res => res.ok ? res.json() : Promise.reject(res.status))
+    .then(j => { const rt = j.routes && j.routes[0]; if(!rt) return;
+      ROUTE_LL[id] = rt.geometry.coordinates; S.routeMeta[id] = fmtMeta(rt.duration, rt.distance);
+      if(current === 'route' && S.shelter === id){ drawRoute(M, id); const el = document.getElementById('rmeta'); if(el) el.textContent = S.routeMeta[id]; if(!M.root.dataset.moved) map.easeTo({ ...defaultView('route', map), duration:400 }); } })
+    .catch(() => {});
 }
 function realMapInit(root){
   const key = root.dataset.map;
@@ -933,6 +989,7 @@ function realMapInit(root){
       map.on('click', 'zone-fill', () => { if(current === 'home'){ S.alertMin = false; refresh(); } });
       map.on('mouseenter', 'zone-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'zone-fill', () => { map.getCanvas().style.cursor = ''; });
+      if(key === 'route') drawRoute(M, S.shelter);
       if(!S.mapv[key]) map.jumpTo(defaultView(key, map));
     });
     map.on('movestart', e => { if(e.originalEvent) M.root.dataset.moved = '1'; });
@@ -946,6 +1003,8 @@ function realMapInit(root){
   M.root = root;
   const map = M.map;
   root.classList.add('real');
+  delete root.dataset.moved;
+  if(key === 'route' && M.ready) drawRoute(M, S.shelter);
   map.resize();
   if(S.mapv[key]) map.jumpTo({ center: S.mapv[key].c, zoom: S.mapv[key].z });
   else if(M.ready) map.jumpTo(defaultView(key, map));
@@ -1084,6 +1143,7 @@ scr.addEventListener('click', e => {
     case 'alertmin': S.alertMin = true; return refresh();
     case 'zone': if(current === 'home'){ S.alertMin = false; return refresh(); } return;
     case 'sheet': S.sheet = !S.sheet; return refresh();
+    case 'route': S.shelter = id; delete S.mapv.route; return go('route');
     case 'like': S.likes[id] = !S.likes[id]; if(S.likes[id]) S.dislikes[id]=false; return refresh();
     case 'dislike': S.dislikes[id] = !S.dislikes[id]; if(S.dislikes[id]) S.likes[id]=false; return refresh();
     case 'cmt': S.open[id] = !S.open[id]; return refresh();

@@ -175,3 +175,35 @@ test('Watchman real map: live, not red, pins and your location where Figma has t
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test('escape route: Get directions to Trini draws a route around the warning zone', async ({ browser }) => {
+  const { ctx, page, errors } = await homeScreenApp(browser, 852, '?mapstyle=test');
+  await page.evaluate(() => { S.alertMin = true; render('list'); });
+  await page.locator('.ccard[data-card="trini"] [data-act="route"]').click({ force: true });
+  expect(await page.evaluate(() => current)).toBe('route');
+  await expect(page.locator('.rcard')).toContainText('Safest route');
+  await expect(page.locator('.rcard')).toContainText('Trini Shelter');
+  await expect(page.locator('.rcard')).toContainText('Goes around the hurricane warning zone');
+  expect(await page.evaluate(() => document.getElementById('emodal').hidden)).toBe(true);
+  // The route never enters the zone: no point inside it, and no leg crosses its edge.
+  const clear = await page.evaluate(() => {
+    const Z = ZONES.home[0].d.match(/-?\d+(\.\d+)?/g).map(Number), P = []; for (let i = 0; i < Z.length; i += 2) P.push([Z[i], Z[i+1]]);
+    const inside = ([x, y]) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = [P[i], P[j]]; if ((a[1] > y) !== (b[1] > y) && x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
+    const cross = (p, q, r, s) => { const d = (a, b, c) => (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]); return d(p,q,r)*d(p,q,s) < 0 && d(r,s,p)*d(r,s,q) < 0; };
+    const R = routeOf('trini').pts;
+    return R.every(p => !inside(p)) && R.slice(1).every((q, i) => P.every((a, k) => !cross(R[i], q, a, P[(k+1) % P.length])));
+  });
+  expect(clear).toBe(true);
+  // Live map: the route is a line layer, and the whole route sits between the top buttons and the card.
+  await page.waitForFunction(() => MAPS.route && MAPS.route.ready && MAPS.route.map.getLayer('route-core'));
+  await page.waitForTimeout(200);
+  const fit = await page.evaluate(() => { const m = MAPS.route.map, r = m.getContainer().getBoundingClientRect();
+    const ys = routeOf('trini').pts.map(p => m.project(toLL(...p)).y + r.top); return [Math.min(...ys), Math.max(...ys), document.querySelector('.rcard').getBoundingClientRect().top]; });
+  expect(fit[0]).toBeGreaterThan(40);
+  expect(fit[1]).toBeLessThan(fit[2] - 40);
+  // End route goes back.
+  await page.locator('.rcard [data-back]').click();
+  expect(await page.evaluate(() => current)).toBe('list');
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
