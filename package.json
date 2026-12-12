@@ -1,0 +1,11 @@
+{
+  "name": "watch-duty-rebrand",
+  "private": true,
+  "description": "Clickable shelter app prototype. No build step; index.html is served as-is.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

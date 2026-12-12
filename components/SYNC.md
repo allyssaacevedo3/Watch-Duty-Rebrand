@@ -11,7 +11,7 @@ Each component in code is linked to the Figma node it was built from:
 
 1. Edit the component in Figma. Keep it on the 🧩 Components page and keep the same component (don't delete and recreate it; that gives it a new node id).
 2. Ask Claude: **"sync components from Figma"** (optionally name which ones).
-3. Claude reads each linked node, compares fills, strokes, padding, radius, type and icon artwork with the code, updates `components.css`, `components.js` and `icons.js`, checks the gallery against Figma screenshots, and opens a pull request. Merging it to `main` redeploys the site.
+3. Claude reads each linked node, compares fills, strokes, padding, radius, type and icon artwork with the code, updates `components.css`, `components.js` and `icons.js`, checks the gallery against Figma screenshots, and opens a pull request. Vercel and Netlify post preview links; merging to `main` deploys it.
 
 If you add a new component in Figma, send its link and it will be added to `figma.js` and built.
 
@@ -34,4 +34,8 @@ The 🧩 Components page is split into numbered sections, and the gallery follow
 
 ## Fonts
 
-Figma and code both use GT Planar (Regular, Medium, Bold, Black, Italic 15) and FKT Sinvoll Sans Mono. These are **trial fonts**, included in `fonts/` for class use only. Buy licenses before using this in a portfolio or anywhere public.
+Figma and code both use GT Planar (Regular, Medium, Bold, Black, Italic 15) and FKT Sinvoll Sans Mono. These are **trial fonts**, included in `fonts/` for class use only. Buy licenses before using this in a portfolio or anywhere public. Instrument Sans and DM Mono load from Google Fonts only as fallbacks.
+
+## Images
+
+Images: photos and the logo live in `../assets/` and are shared with the prototype (`index.html`). The prototype's own icons are separate (exported from the Figma screens), so an icon change still needs updating in both `icons.js` and the `F` table in `index.html`.
