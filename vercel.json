@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": ".",
+  "installCommand": "echo \"No install: static site (package.json is only for the tests)\"",
+  "buildCommand": "",
   "rewrites": [
     {
       "source": "/(.*)",
