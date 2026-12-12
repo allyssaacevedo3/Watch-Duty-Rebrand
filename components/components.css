@@ -1,9 +1,13 @@
 /* Figma fonts: GT Planar (Grilli Type) + FKT Sinvoll Sans Mono (Formerly Known), trial versions.
    local() uses the copy installed on this Mac; the files in fonts/ cover other devices.
-   Figma only uses Rg and Bd, so 400-500 map to Rg and 600-800 to Bd. */
-@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Rg"),local("GT Planar Trial Rg"),url("../fonts/GT-Planar-Regular-Trial.otf") format("opentype");font-weight:100 500;font-style:normal;font-display:swap}
+   Weights: Rg 100-400, Md 500, Bd 600-800, Bl 900. Italic = GT Planar Italic 15 (Rg/Md/Bd). */
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Rg"),local("GT Planar Trial Rg"),url("../fonts/GT-Planar-Regular-Trial.otf") format("opentype");font-weight:100 400;font-style:normal;font-display:swap}
 @font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Bd"),local("GT Planar Trial Bd"),url("../fonts/GT-Planar-Bold-Trial.otf") format("opentype");font-weight:600 800;font-style:normal;font-display:swap}
 @font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Bl"),local("GT Planar Trial Bl"),url("../fonts/GT-Planar-Black-Trial.otf") format("opentype");font-weight:900;font-style:normal;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-Md"),local("GT Planar Trial Md"),url("../fonts/GT-Planar-Medium-Trial.otf") format("opentype");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-It15Rg"),local("GT Planar Trial It 15 Rg"),url("../fonts/GT-Planar-Italic-15-Regular-Trial.otf") format("opentype");font-weight:100 400;font-style:italic;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-It15Md"),local("GT Planar Trial It 15 Md"),url("../fonts/GT-Planar-Italic-15-Medium-Trial.otf") format("opentype");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"GT Planar";src:local("GTPlanarTrial-It15Bd"),local("GT Planar Trial It 15 Bd"),url("../fonts/GT-Planar-Italic-15-Bold-Trial.otf") format("opentype");font-weight:600 900;font-style:italic;font-display:swap}
 @font-face{font-family:"FKT Sinvoll Sans Mono";src:local("FKTSinvollSansMonoTrial-Regular"),local("FKT Sinvoll Sans Mono Trial Regular"),url("../fonts/FKTSinvollSansMono_Rg.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap}
 /* Watch Duty component library, built from the Figma "🧩 Components" page.
    Fonts: GT Planar + FKT Sinvoll Sans Mono, same as Figma (Instrument Sans / DM Mono only as fallbacks). */
@@ -98,7 +102,7 @@
 .wd-lc .con{align-self:stretch;border:1px solid var(--ink);background:#fff;padding:8px;font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink)}
 
 .wd-forecast{display:flex;gap:8px}
-.wd-forecast .d{width:78px;box-sizing:border-box;border:1px solid #000;background:#fff;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.wd-forecast .d{width:78px;box-sizing:border-box;border:1px solid #000;background:transparent;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .wd-forecast .dt{font:400 15px/18px var(--mono);color:var(--ink2)}
 .wd-forecast .tp{font:400 20px/22px var(--mono);color:var(--ink)}
 .wd-forecast .wd-ico{width:28px;height:28px}
@@ -112,10 +116,6 @@
 .wd-shelter .addr{font:400 15px/18px var(--sans);letter-spacing:-.43px}
 .wd-shelter .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .wd-shelter.is-active .wd-chip{background:var(--indigo2)}
-
-/* ---------- Warning popup ---------- */
-.wd-warn{width:326px;box-sizing:border-box;padding:16px;background:var(--red3);border:1px solid var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-.wd-warn .msg{font:700 28px/28px var(--sans);letter-spacing:-.26px;color:#fff}
 
 /* ---------- Comment box ---------- */
 .wd-comment{width:292px;box-sizing:border-box;background:#fff;border:1px solid #000;padding:16px;display:flex;flex-direction:column;gap:8px}
@@ -149,3 +149,56 @@
 .wd-logo{display:block;height:auto}
 .wd-logo svg{display:block;width:100%;height:auto}
 .wd-shelter .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+
+/* ---------- Added Dec 9 from Figma: SOS, emergency, location, comment input, escape route ---------- */
+/* SOS icon (01 · Icons / SOS_Icon) */
+.wd-sos{width:36px;height:36px;border-radius:6px;background:var(--red);color:#fff;display:inline-grid;place-items:center;font:400 15px/18px var(--mono);letter-spacing:-.08px;border:0;cursor:pointer}
+.wd-sos.is-active{background:var(--red-deep)}
+/* Emergency button (Yes, I'm safe · Cancel SOS) */
+.wd-ebtn{width:329px;height:56px;border-radius:8px;background:var(--red);color:#fff;border:0;font:400 16px/18px var(--sans);letter-spacing:-.43px;cursor:pointer}
+.wd-ebtn.is-active,.wd-ebtn:active{background:var(--red-deep)}
+/* Warning popup (updated design): alert text + timing, two dark buttons */
+.wd-warn{width:326px;box-sizing:border-box;padding:24px 16px 16px;background:var(--red);border:1px solid var(--ink);display:flex;flex-direction:column;gap:22px;color:#fff}
+.wd-warn .msg{font:700 28px/28px var(--sans);letter-spacing:-.26px;color:#fff}
+.wd-warn .when{display:block;margin-top:28px;font:400 15px/18px var(--mono);letter-spacing:-.08px;white-space:pre-line}
+.wd-warn .acts{display:flex;gap:16px}
+/* Emergency modal (sheet with grabber, centred) */
+.wd-emodal{width:368px;box-sizing:border-box;padding:15px 38px 64px;background:var(--red);border:1px solid #000;color:#fff;text-align:center;position:relative;border-radius:12px 12px 0 0}
+.wd-emodal .grab{position:absolute;left:164px;top:8px;width:40px;height:4px;border-radius:2px;background:var(--red-deep)}
+.wd-emodal .kick{font:400 16px/18px var(--sans);letter-spacing:-.43px}
+.wd-emodal .msg{margin-top:37px;font:700 28px/28px var(--sans);letter-spacing:-.26px}
+.wd-emodal .when{display:block;margin-top:28px;font:400 15px/18px var(--mono);letter-spacing:-.08px;white-space:pre-line}
+.wd-emodal .acts{display:flex;justify-content:center;gap:16px;margin-top:22px}
+/* Sent location card */
+.wd-loc{width:326px;box-sizing:border-box;padding:17px;background:var(--red-deep);border:1px solid var(--ink);color:#fff}
+.wd-loc .lab{display:inline-block;background:var(--yellow);color:var(--ink);padding:7px 9px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
+.wd-loc .place{margin:15px 0 0;font:700 28px/28px var(--sans);letter-spacing:-.26px}
+.wd-loc .coord{margin:30px 0 0;font:400 15px/18px var(--mono);letter-spacing:-.08px;white-space:pre-line}
+.wd-loc .live{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:#fff;color:var(--ink);padding:7px 10px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
+.wd-loc .live i{width:10px;height:10px;border-radius:50%;background:var(--red-deep);animation:wdpulse 1.6s ease-in-out infinite}
+@keyframes wdpulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.wd-loc .live i{animation:none}}
+/* Comment input */
+.wd-cin{width:292px;display:flex;align-items:center;gap:7px}
+.wd-cin .av{width:31px;height:31px;border-radius:50%;background:#D9D9D9;border:1px solid var(--ink);box-sizing:border-box;display:grid;place-items:center;font:400 16px/18px var(--sans);color:var(--ink2);flex:none}
+.wd-cin input{flex:1;min-width:0;height:40px;box-sizing:border-box;border:1px solid var(--ink);background:#fff;padding:10px;font:400 16px/18px var(--sans);letter-spacing:-.43px;color:var(--ink);outline:0}
+.wd-cin input::placeholder{color:var(--ink4)}
+/* Escape route: zone label, your-location tag, mode pill, route action, route card */
+.wd-zone{display:inline-flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 10px 0 8px;background:#fff;border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;color:#000}
+.wd-zone .wd-ico{width:20px;height:20px;--b:var(--red)}
+.wd-you{display:inline-flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 10px;background:var(--yellow);border:1px solid #000;font:700 16px/22px var(--sans);letter-spacing:-.43px;color:#000}
+.wd-you i{width:12px;height:12px;border-radius:50%;background:var(--indigo)}
+.wd-mode{height:36px;box-sizing:border-box;padding:8px 16px;border-radius:15px;border:1px solid var(--ink);background:var(--indigo3);color:var(--ink);font:400 16px/18px var(--sans);letter-spacing:-.43px;cursor:pointer}
+.wd-mode.is-selected{background:var(--indigo);color:#fff}
+.wd-ract{height:36px;box-sizing:border-box;padding:9px 16px;border-radius:8px;border:1px solid var(--ink);font:400 16px/18px var(--sans);letter-spacing:-.43px;cursor:pointer;background:#fff;color:#000}
+.wd-ract.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wd-route{width:331px;box-sizing:border-box;padding:16px 16px 17px;background:var(--yellow);border:1px solid #000;color:#000;display:flex;flex-direction:column}
+.wd-route .kick{font:400 15px/18px var(--mono);letter-spacing:-.08px;color:var(--ink2)}
+.wd-route .name{margin-top:6px;font:700 24px/25px var(--sans);letter-spacing:-.45px}
+.wd-route .modes{display:flex;gap:8px;margin-top:14px}
+.wd-route .modes .wd-mode{flex:1}
+.wd-route .time{margin-top:12px;font:400 15px/18px var(--mono);letter-spacing:-.08px}
+.wd-route .note{margin-top:4px;font:400 16px/18px var(--sans);letter-spacing:-.43px}
+.wd-route .tip{margin-top:4px;font:400 15px/18px var(--mono);letter-spacing:-.08px;color:var(--ink2)}
+.wd-route .acts{display:flex;gap:12px;margin-top:16px}
+.wd-warn .wd-btn,.wd-emodal .wd-btn{padding:8px 16px}.wd-warn .wd-btn .lbl,.wd-emodal .wd-btn .lbl{padding:0}

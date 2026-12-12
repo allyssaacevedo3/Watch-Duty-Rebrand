@@ -50,7 +50,42 @@ function shelterCard({name, distance, address, tags=[], active=false}){
   return `<div class="${cls('wd-shelter', active&&'is-active')}" tabindex="0"><div class="head"><span class="ttl">${esc(name)}</span><span class="dist">${esc(distance)}</span></div><span class="addr">${esc(address)}</span><div class="chips">${tags.map(t=>chip(t)).join('')}</div></div>`;
 }
 // Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=8889-5992
-const warningPopup = ({message, cta='Find shelters near me'}) => `<div class="wd-warn"><div class="msg">${esc(message)}</div>${button({label:cta, variant:'dark', arrow:true})}</div>`;
+const WHEN = 'Start\nMonday, October 26 10:00AM\n\nEnd\nThursday, October 29 11:00AM';
+const warningPopup = ({message='Severe hurricane warning. Seek shelter immediately.', when=WHEN}={}) => `<div class="wd-warn"><div class="msg">${esc(message)}<span class="when">${esc(when)}</span></div><div class="acts">${button({label:'More info', variant:'dark', arrow:true})}${button({label:'Find shelters', variant:'dark', arrow:true})}</div></div>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9486-6349
+const emergencyModal = ({kicker='Weather Warning', message='Severe hurricane warning. Seek shelter immediately.', when=WHEN}={}) => `<div class="wd-emodal" role="dialog" aria-label="${esc(kicker)}"><i class="grab"></i><div class="kick">${esc(kicker)}</div><div class="msg">${esc(message)}<span class="when">${esc(when)}</span></div><div class="acts">${button({label:'More info', variant:'dark', arrow:true})}${button({label:'Find shelters', variant:'dark', arrow:true})}</div></div>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9555-2485
+const sosIcon = (active=false) => `<button class="${cls('wd-sos', active&&'is-active')}" aria-label="SOS" aria-pressed="${active}">SOS</button>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9555-2494
+const emergencyButton = ({label="Yes, I'm safe · Cancel SOS", active=false}={}) => `<button class="${cls('wd-ebtn', active&&'is-active')}">${esc(label)}</button>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9557-3162
+const sentLocationCard = ({place='Near Hampton Park, Charleston, SC', coords='32.7976° N, 79.9571° W\nAccurate to ±5 m · 10:42 PM'}={}) => `<div class="wd-loc"><span class="lab">Your location</span><p class="place">${esc(place)}</p><p class="coord">${esc(coords)}</p><span class="live"><i></i>Sharing live</span></div>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9486-6384
+const commentInput = ({initial='K', placeholder='Add a comment'}={}) => `<label class="wd-cin"><span class="av" aria-hidden="true">${esc(initial)}</span><input placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"></label>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9696-1665
+const zoneLabel = (label='Hurricane warning zone') => `<span class="wd-zone">${icon('Hurricane_NC',{size:20,cls:'zone-ico'})}${esc(label)}</span>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9696-1669
+const yourLocation = (label='Your location') => `<span class="wd-you"><i></i>${esc(label)}</span>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9696-1749
+const modePill = (label='Drive', selected=false) => `<button class="${cls('wd-mode', selected&&'is-selected')}" aria-pressed="${selected}">${esc(label)}</button>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9696-1754
+const routeAction = (label='Start', type='dark') => `<button class="${cls('wd-ract', type==='dark'&&'dark')}">${esc(label)}</button>`;
+
+// Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9696-1744
+const ROUTE = {Drive:['3 min drive · 0.9 mi','Never drive through flooded roads.'], Bike:['5 min bike · 0.9 mi','Watch for debris and strong gusts.'], Walk:['17 min walk · 0.9 mi','Keep away from downed power lines.']};
+function routeCard({shelter='Trini Shelter', mode='Drive', zone='hurricane warning zone'}={}){
+  const [time, tip] = ROUTE[mode];
+  return `<div class="wd-route" data-mode="${mode}"><span class="kick">Safest route</span><span class="name">${esc(shelter)}</span><div class="modes">${Object.keys(ROUTE).map(m=>modePill(m, m===mode)).join('')}</div><span class="time">${esc(time)}</span><span class="note">Goes around the ${esc(zone)}</span><span class="tip">${esc(tip)}</span><div class="acts">${routeAction('Start','dark')}${routeAction('End route','outline')}</div></div>`;
+}
 
 // Figma: https://www.figma.com/design/l0LWoehNTdTctZRa6f1f2z/Allyssa-Acevedo?node-id=9166-4512
 function commentBox({ago='30min ago', name='Micah Hoang', avatar=AS.micah, text}){
@@ -87,9 +122,12 @@ const FG = window.WD_FIGMA;
 const tag = (html, url) => url ? html.replace(/^<([a-z]+)/, `<$1 data-figma="${url}"`) : html;
 const KEY = {button:'button', chip:'chip', tile:'tile', searchBar:'searchBar', groupedTable:'groupedTable', largeTitle:'largeTitle',
   centeredBody:'centeredBody', title1:'title1', labelContent:'labelContent', forecast:'forecast', shelterCard:'shelterCard',
-  warningPopup:'warningPopup', commentBox:'commentBox', reactions:'reactions', profileImage:'profileImage', logo:'logos'};
+  warningPopup:'warningPopup', commentBox:'commentBox', reactions:'reactions', profileImage:'profileImage', logo:'logos',
+  emergencyModal:'emergencyModal', sosIcon:'sosIcon', emergencyButton:'emergencyButton', sentLocationCard:'sentLocationCard',
+  commentInput:'commentInput', zoneLabel:'zoneLabel', yourLocation:'yourLocation', modePill:'modePill', routeAction:'routeAction', routeCard:'routeCard'};
 const RAW = {button, chip, tile, searchBar, groupedTable, largeTitle, centeredBody, title1, labelContent, forecast,
-  shelterCard, warningPopup, commentBox, reactions, profileImage, logo};
+  shelterCard, warningPopup, commentBox, reactions, profileImage, logo,
+  emergencyModal, sosIcon, emergencyButton, sentLocationCard, commentInput, zoneLabel, yourLocation, modePill, routeAction, routeCard};
 const WDX = {};
 for (const [fn, k] of Object.entries(KEY)) WDX[fn] = (...a) => tag(RAW[fn](...a), FG && FG.components[k].url);
 WDX.icon = (name, o) => tag(icon(name, o), FG && FG.icons[name] && FG.icons[name].url);

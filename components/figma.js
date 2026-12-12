@@ -13,7 +13,7 @@ window.WD_FIGMA = (function(){
     chip:          ['8948:9421', 'Chip',                   'WD.chip'],
     searchBar:     ['9221:2205', 'Search Bar',             'WD.searchBar'],
     groupedTable:  ['8823:1062', 'Grouped Table View',     'WD.groupedTable'],
-    warningPopup:  ['8889:5992', 'Warning Popup',          'WD.warningPopup'],
+    warningPopup:  ['9691:13144', 'Warning Popup',         'WD.warningPopup'],
     largeTitle:    ['8889:5993', 'Large Title Content',    'WD.largeTitle'],
     centeredBody:  ['8889:5994', 'Centered Body Content',  'WD.centeredBody'],
     title1:        ['8889:5995', 'Title 1 Content',        'WD.title1'],
@@ -26,8 +26,19 @@ window.WD_FIGMA = (function(){
     tabBarWatchman:['9100:760',  'Tab Bar Watchman V3',    "WD.tabBar({type:'watchman'})"],
     logos:         ['8721:2746', 'Logos',                  'WD.logo'],
     icons:         ['8721:2645', 'Icons (section)',        'WD.icon'],
-    contentSection:['8889:5996', 'Content Containers (section)', ''],
-    buttonSection: ['9090:559',  'Button (section)',       ''],
+    emergencyModal:['9486:6349',  'Emergency Modal',        'WD.emergencyModal'],
+    sosIcon:       ['9555:2485',  'SOS_Icon',               'WD.sosIcon'],
+    emergencyButton:['9555:2494', 'Emergency Button',       'WD.emergencyButton'],
+    sentLocationCard:['9557:3162','Sent location card',     'WD.sentLocationCard'],
+    commentInput:  ['9486:6384',  'Comment',                'WD.commentInput'],
+    zoneLabel:     ['9696:1665',  'Zone Label',             'WD.zoneLabel'],
+    yourLocation:  ['9696:1669',  'Your Location',          'WD.yourLocation'],
+    modePill:      ['9696:1749',  'Mode Pill',              'WD.modePill'],
+    routeAction:   ['9696:1754',  'Route Action',           'WD.routeAction'],
+    routeCard:     ['9696:1744',  'Route Card',             'WD.routeCard'],
+    escapeSection: ['9740:737',   '06 · Escape Route (section)', ''],
+    contentSection:['8889:5996', 'Content, Alerts & Modals (section)', ''],
+    buttonSection: ['9090:559',  'Buttons, Tiles & Cards (section)', ''],
   };
   const icons = {
     Flooding_Icon:'8706:6725', Flooding_NC:'8709:6741', Fire_Icon:'8711:7', Fire_NC:'8711:12',
@@ -44,5 +55,5 @@ window.WD_FIGMA = (function(){
   for (const [k,[id,name,code]] of Object.entries(nodes)) C[k] = {id, name, code, url:url(id)};
   const I = {};
   for (const [k,id] of Object.entries(icons)) I[k] = {id, url:url(id)};
-  return {file: FILE, page: '2:25', lastSynced: "2026-11-27", components: C, icons: I, url};
+  return {file: FILE, page: '2:25', lastSynced: "2026-12-09", components: C, icons: I, url};
 })();

@@ -1,0 +1,33 @@
+/* Watch Duty text styles, from the Figma file's local text styles (Text Styles panel).
+   Usage: <p class="ts-title1">…</p>, <b class="ts-body-bold">…</b>.
+   Figma "Subheadline/Bold" uses GT Planar Medium (500). Requires components.css for the fonts. */
+.ts-large-title{font:400 50px/60px var(--sans);letter-spacing:0.4px}
+.ts-large-title-bold{font:700 50px/60px var(--sans);letter-spacing:0.58px}
+.ts-large-title-italic{font:italic 400 50px/60px var(--sans);letter-spacing:0.4px}
+.ts-large-title-bold-italic{font:italic 700 50px/60px var(--sans);letter-spacing:0.58px}
+.ts-title1{font:400 36px/34px var(--sans);letter-spacing:0.38px}
+.ts-title1-bold{font:700 36px/34px var(--sans);letter-spacing:0.38px}
+.ts-title1-italic{font:italic 400 36px/34px var(--sans);letter-spacing:0.38px}
+.ts-title1-bold-italic{font:italic 700 36px/34px var(--sans);letter-spacing:0.38px}
+.ts-title2{font:400 28px/28px var(--sans);letter-spacing:-0.26px}
+.ts-title2-bold{font:700 28px/28px var(--sans);letter-spacing:-0.26px}
+.ts-title2-italic{font:italic 400 28px/28px var(--sans);letter-spacing:-0.26px}
+.ts-title2-bold-italic{font:italic 700 28px/28px var(--sans);letter-spacing:-0.26px}
+.ts-title3{font:400 24px/25px var(--sans);letter-spacing:-0.45px}
+.ts-title3-bold{font:700 24px/25px var(--sans);letter-spacing:-0.45px}
+.ts-title3-italic{font:italic 400 24px/25px var(--sans);letter-spacing:-0.45px}
+.ts-title3-bold-italic{font:italic 700 24px/25px var(--sans);letter-spacing:-0.45px}
+.ts-headline{font:400 20px/22px var(--sans);letter-spacing:-0.43px}
+.ts-headline-bold{font:700 20px/22px var(--sans);letter-spacing:-0.43px}
+.ts-headline-italic{font:italic 400 20px/22px var(--sans);letter-spacing:-0.43px}
+.ts-headline-bold-italic{font:italic 700 20px/22px var(--sans);letter-spacing:-0.43px}
+.ts-body{font:400 16px/18px var(--sans);letter-spacing:-0.43px}
+.ts-body-bold{font:700 16px/22px var(--sans);letter-spacing:-0.43px}
+.ts-body-italic{font:italic 400 16px/22px var(--sans);letter-spacing:-0.43px}
+.ts-body-bold-italic{font:italic 700 16px/22px var(--sans);letter-spacing:-0.43px}
+.ts-subheadline{font:400 16px/20px var(--sans);letter-spacing:-0.23px}
+.ts-subheadline-bold{font:500 16px/20px var(--sans);letter-spacing:-0.23px}
+.ts-subheadline-italic{font:italic 400 16px/20px var(--sans);letter-spacing:-0.23px}
+.ts-subheadline-bold-italic{font:italic 500 16px/20px var(--sans);letter-spacing:-0.23px}
+.ts-body-2{font:400 15px/18px var(--mono);letter-spacing:-.08px}
+.ts-headline-2{font:400 20px/18px var(--mono);letter-spacing:-.08px}

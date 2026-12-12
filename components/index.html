@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="text-styles.css">
 <style>
   body{margin:0;background:#F5F5F7;font-family:var(--sans);color:var(--ink)}
   header{padding:32px 24px 8px;max-width:1100px;margin:0 auto}
@@ -33,6 +34,9 @@
   .ico-cell{position:relative}
   .ico-cell a.ig{position:absolute;top:3px;right:5px;color:#fff;font-size:12px;text-decoration:none;opacity:.8}
   [data-figma]:hover{outline:1px dashed rgba(80,80,119,.35);outline-offset:3px}
+  .ts-row{display:grid;grid-template-columns:170px 1fr 260px;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+  .ts-row .n{font:400 12px/14px var(--mono);color:var(--ink3)}
+  .ts-row .m{font:400 12px/14px var(--mono);color:var(--ink3);text-align:right}
   code{font:400 12px var(--mono);background:#F0F0F0;padding:1px 5px;border-radius:4px}
 </style>
 </head>
@@ -52,6 +56,9 @@ const g = document.getElementById('g');
 const FL = (k) => { const c = WD_FIGMA.components[k]; return `<a class="fig" href="${c.url}" target="_blank" rel="noopener">${c.name} in Figma ↗</a>`; };
 const sec = (title, html, keys=[]) => g.insertAdjacentHTML('beforeend', `<section><div class="sh"><h2>${title}</h2><div class="figs">${keys.map(FL).join('')}</div></div>${html}</section>`);
 const row = (cap, items) => `<div class="row">${cap?`<span class="cap">${cap}</span>`:''}${items.join('')}</div>`;
+
+const TS = [["Large Title/Regular", "ts-large-title", "GT Planar Rg \u00b7 50/60 \u00b7 +0.4"], ["Large Title/Bold", "ts-large-title-bold", "GT Planar Bd \u00b7 50/60 \u00b7 +0.58"], ["Large Title/Italic", "ts-large-title-italic", "GT Planar It 15 Rg \u00b7 50/60 \u00b7 +0.4"], ["Large Title/Bold Italic", "ts-large-title-bold-italic", "GT Planar It 15 Bd \u00b7 50/60 \u00b7 +0.58"], ["Title1/Regular", "ts-title1", "GT Planar Rg \u00b7 36/34 \u00b7 +0.38"], ["Title1/Bold", "ts-title1-bold", "GT Planar Bd \u00b7 36/34 \u00b7 +0.38"], ["Title1/Italic", "ts-title1-italic", "GT Planar It 15 Rg \u00b7 36/34 \u00b7 +0.38"], ["Title1/Bold Italic", "ts-title1-bold-italic", "GT Planar It 15 Bd \u00b7 36/34 \u00b7 +0.38"], ["Title2/Regular", "ts-title2", "GT Planar Rg \u00b7 28/28 \u00b7 -0.26"], ["Title2/Bold", "ts-title2-bold", "GT Planar Bd \u00b7 28/28 \u00b7 -0.26"], ["Title2/Italic", "ts-title2-italic", "GT Planar It 15 Rg \u00b7 28/28 \u00b7 -0.26"], ["Title2/Bold Italic", "ts-title2-bold-italic", "GT Planar It 15 Bd \u00b7 28/28 \u00b7 -0.26"], ["Title3/Regular", "ts-title3", "GT Planar Rg \u00b7 24/25 \u00b7 -0.45"], ["Title3/Bold", "ts-title3-bold", "GT Planar Bd \u00b7 24/25 \u00b7 -0.45"], ["Title3/Italic", "ts-title3-italic", "GT Planar It 15 Rg \u00b7 24/25 \u00b7 -0.45"], ["Title3/Bold Italic", "ts-title3-bold-italic", "GT Planar It 15 Bd \u00b7 24/25 \u00b7 -0.45"], ["Headline/Regular", "ts-headline", "GT Planar Rg \u00b7 20/22 \u00b7 -0.43"], ["Headline/Bold", "ts-headline-bold", "GT Planar Bd \u00b7 20/22 \u00b7 -0.43"], ["Headline/Italic", "ts-headline-italic", "GT Planar It 15 Rg \u00b7 20/22 \u00b7 -0.43"], ["Headline/Bold Italic", "ts-headline-bold-italic", "GT Planar It 15 Bd \u00b7 20/22 \u00b7 -0.43"], ["Body/Regular", "ts-body", "GT Planar Rg \u00b7 16/18 \u00b7 -0.43"], ["Body/Bold", "ts-body-bold", "GT Planar Bd \u00b7 16/22 \u00b7 -0.43"], ["Body/Italic", "ts-body-italic", "GT Planar It 15 Rg \u00b7 16/22 \u00b7 -0.43"], ["Body/Bold Italic", "ts-body-bold-italic", "GT Planar It 15 Bd \u00b7 16/22 \u00b7 -0.43"], ["Subheadline/Regular", "ts-subheadline", "GT Planar Rg \u00b7 16/20 \u00b7 -0.23"], ["Subheadline/Bold", "ts-subheadline-bold", "GT Planar Md \u00b7 16/20 \u00b7 -0.23"], ["Subheadline/Italic", "ts-subheadline-italic", "GT Planar It 15 Rg \u00b7 16/20 \u00b7 -0.23"], ["Subheadline/Bold Italic", "ts-subheadline-bold-italic", "GT Planar It 15 Md \u00b7 16/20 \u00b7 -0.23"], ["Body 2", "ts-body-2", "FKT Sinvoll Sans Mono \u00b7 15/18 \u00b7 -0.08"], ["Headline 2", "ts-headline-2", "FKT Sinvoll Sans Mono \u00b7 20/18 \u00b7 -0.08"]];
+sec('Text styles <span style="text-transform:none">(text-styles.css)</span>', TS.map(([n,c,m])=>`<div class="ts-row"><span class="n">${n}<br>.${c}</span><span class="${c}">Severe hurricane warning</span><span class="m">${m}</span></div>`).join(''));
 
 /* Buttons */
 const V = ['primary','secondary','tertiary','ghost'];
@@ -79,7 +86,7 @@ sec('Search bar · Text fields', `<div class="row">${WD.searchBar()}</div><div c
 /* Content containers */
 sec('Content', [
   row('', [WD.largeTitle('85°F'), WD.centeredBody('98% humidity'), WD.title1('Watchman Responsibilities')]),
-  row('', [WD.forecast([{date:'11/28',icon:'Weather',temp:'72°'},{date:'11/29',icon:'Weather',temp:'68°'},{date:'11/30',icon:'Weather',temp:'75°'},{date:'12/01',icon:'Weather',temp:'70°'}])]),
+  row('', [WD.forecast([{date:'Oct 24',temp:'88°F'},{date:'Oct 25',temp:'91°F'},{date:'Oct 26',temp:'86°F'},{date:'Oct 27',temp:'84°F'}])]),
   row('', [WD.labelContent('Evacuation zone', 'Zone 4B. Leave by 6:00 PM and head north on Lakewood Dr toward the high school shelter.')]),
 ].join(''), ['largeTitle','centeredBody','title1','forecast','labelContent']);
 
@@ -88,11 +95,20 @@ sec('Shelter card', row('', [
   WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi']}),
   WD.shelterCard({name:'Trini Shelter', distance:'0.5 mi', address:'1233 Lakewood Dr', tags:['Pet friendly','Wifi'], active:true}),
 ]), ['shelterCard']);
-sec('Warning popup', row('', [WD.warningPopup({message:'Flash flood warning in your area. Move to higher ground now.'})]), ['warningPopup']);
+sec('Alerts, modals &amp; SOS', [
+  row('', [WD.warningPopup(), WD.emergencyModal(), WD.sentLocationCard()]),
+  row('', [WD.sosIcon(), WD.sosIcon(true), WD.emergencyButton(), WD.emergencyButton({active:true})]),
+].join(''), ['warningPopup','emergencyModal','sentLocationCard','sosIcon','emergencyButton']);
+sec('Escape route', [
+  row('', [WD.zoneLabel(), WD.yourLocation()]),
+  row('', ['Drive','Bike','Walk'].map(m => `<span data-route>${WD.routeCard({mode:m})}</span>`)),
+  row('', [WD.modePill('Drive'), WD.modePill('Drive', true), WD.routeAction('Start','dark'), WD.routeAction('Start','outline')]),
+].join(''), ['routeCard','zoneLabel','yourLocation','modePill','routeAction']);
 sec('Comment box · Reactions', [
   row('', [WD.commentBox({text:'Water is already over the curb on 5th street. Avoid driving through it if you can.'})]),
+  row('', [WD.commentInput()]),
   row('', [WD.reactions({numbers:false}), WD.reactions()]),
-].join(''), ['commentBox','reactions']);
+].join(''), ['commentBox','commentInput','reactions']);
 sec('Profile image', row('', [WD.profileImage()]), ['profileImage']);
 
 /* Tab bars */
@@ -110,6 +126,8 @@ sec('Logos', row('', [WD.logo('primary', 220), `<span class="grey">${WD.logo('se
 g.addEventListener('click', e => {
   const t = e.target.closest('.wd-tile');
   if(t){ const on = !t.classList.contains('is-active'); t.outerHTML = WD.tile({label:t.querySelector('.t').textContent, icon:T.find(x=>x[0]===t.querySelector('.t').textContent)[1], active:on}); return; }
+  const mp = e.target.closest('[data-route] .wd-mode'); if(mp){ const w = mp.closest('[data-route]'); w.innerHTML = WD.routeCard({mode: mp.textContent}); return; }
+  const so = e.target.closest('.wd-sos'); if(so){ so.outerHTML = WD.sosIcon(!so.classList.contains('is-active')); return; }
   const p = e.target.closest('.wd-btn.pill'); if(p){ p.classList.toggle('is-selected'); return; }
   const s = e.target.closest('.wd-shelter'); if(s){ s.classList.toggle('is-active'); return; }
   if(e.target.closest('a')) return;
