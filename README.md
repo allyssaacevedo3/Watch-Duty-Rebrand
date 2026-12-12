@@ -1,29 +1,27 @@
 # Shelter app prototype
 
-This repo is the whole site. There is no build step: `index.html` is served as-is.
+A clickable iPhone 16 prototype built from the Figma file (section "Current Flows"). There is no build step: `index.html` and the files next to it are served as-is.
 
-## Hosting on Vercel (current)
-Vercel is connected to this GitHub repo and redeploys automatically on every push to `main`.
+## Viewing it
+- **Live link (Vercel):** every merge to `main` redeploys it.
+- **On iPhone:** open the link in Safari, tap Share > Add to Home Screen. It opens full screen like an app.
+  - After a change to the status bar setting (`apple-mobile-web-app-status-bar-style`), delete the home-screen icon and add it again. iOS only reads that setting when the icon is added.
+  - The home, shelter list and SOS maps are a live map of Charleston (Mapbox, colored like the Figma map). The Watchman map is a live map of Dayton, TX in its own grey and green style. Without internet, or with `?nomap` on the link, they fall back to the Figma map images.
+  - Add `?debug` to the link to see the sizes iOS reports. A screenshot of that panel is the fastest way to explain a layout problem on a device.
 
-One-time setup:
-1. Sign up at https://vercel.com/signup with "Continue with GitHub" (Hobby plan, free).
-2. Click Add New > Project, find `watch-duty-rebrand`, click Import.
-3. Leave every setting as it is (Framework Preset shows "Other") and click Deploy.
-4. Your link is shown on the project page, e.g. `watch-duty-rebrand.vercel.app`.
+## Making changes
+1. Work on a branch, not `main`. Vercel builds a preview link for every branch and pull request.
+2. Check the preview link on your phone.
+3. Merge the pull request. The live link updates within a minute or two.
 
-`vercel.json` holds the settings: no build, serve the repo root, send unknown paths back to the prototype, and never cache `index.html` so the phone always gets the newest version.
-
-## Viewing on iPhone
-Open the Vercel link in Safari, tap Share > Add to Home Screen. The page already has the
-`apple-mobile-web-app-capable` tags, so it opens full screen like an app.
-A home-screen icon belongs to the address it was added from, so after moving hosts, delete the old icon and add it again from the new link.
-
-## Netlify (old)
-`netlify.toml` and `_redirects` are kept so Netlify keeps working until it's turned off. They do nothing on Vercel.
+## Tests
+`npm install`, then `npm test`. This opens the prototype at iPhone 16 size and checks it against the Figma frames: tab bar, home card, shelter carousel, shelter sheet and emergency reminder positions; that the reminder never shows in the Watchman flow; that every screen opens and every image loads. GitHub runs the same tests on every push and pull request (`.github/workflows/layout-tests.yml`).
 
 ## What's here
-- `index.html`: the clickable prototype. All images are embedded, so it works offline except for the Google Fonts link.
-- `components/`: component preview page.
-- `vercel.json`: Vercel settings.
-- `netlify.toml`, `_redirects`: Netlify settings.
-- `favicon.svg`: tab icon.
+- `index.html`: the prototype. Screens are in `V`, and each screen's settings (flow, tab, status bar) are in `SCREENS`.
+- `vendor/mapbox-gl/`: the map library (Mapbox GL JS 3.36.1, Mapbox terms of service), served from this repo. The public token is `MAPBOX_TOKEN` in `index.html`; restrict it to the Vercel domains in your Mapbox account.
+- `assets/`: photos, maps and icons, shared with the component gallery.
+- `fonts/`: GT Planar and FKT Sinvoll Sans Mono, the Figma fonts. These are **trial** versions; check the licenses before sharing the link widely. Instrument Sans and DM Mono load from Google Fonts as fallbacks.
+- `components/`: component gallery with Figma links. See `components/SYNC.md`.
+- `tests/`: layout tests. `GLOSSARY.md`: the agreed names for parts of the app.
+- `vercel.json`: Vercel settings (no build, serve the repo root, never cache `index.html` so phones get the newest version).
